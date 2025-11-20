@@ -1,0 +1,24 @@
+# .vscode/preview.yml
+# 智慧幼教AI评估系统启动配置
+autoOpen: false # 打开工作空间时是否自动开启所有应用的预览
+
+apps:
+  # MySQL 数据库服务
+  - port: 3306
+    run: mysqld_safe --user=mysql &
+    root: /
+    name: MySQL Database
+    description: MySQL 数据库服务
+    autoOpen: false
+
+  # 后端 FastAPI 服务
+  - port: 8000
+    run: python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    root: ./backend
+    name: Backend API
+    description: FastAPI 后端服务（智慧幼教AI评估系统）
+    autoOpen: true # 自动打开后端服
+# 访问地址：
+# - 前端界面: http://localhost:5173
+# - API 文档: http://localhost:8000/docs
+# - 健康检查: http://localhost:8000/health

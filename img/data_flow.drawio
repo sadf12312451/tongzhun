@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-11-13T00:00:00.000Z" agent="5.0" version="24.7.8" etag="data_flow_v1">
+  <diagram name="数据流图" id="data-flow-diagram">
+    <mxGraphModel dx="1434" dy="827" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" background="none" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="智慧幼教AI评估系统 - 数据流图 (DFD)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#2D3748;" vertex="1" parent="1">
+          <mxGeometry x="550" y="20" width="500" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 外部实体 -->
+        <mxCell id="entity-teacher" value="教师" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#4CAF50;strokeWidth=2;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="200" width="100" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="entity-parent" value="家长" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#4CAF50;strokeWidth=2;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="400" width="100" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="entity-admin" value="管理员" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#4CAF50;strokeWidth=2;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="600" width="100" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="entity-policy" value="政策标准&#xa;WS/T 580-2017" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#FF9800;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="800" width="100" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- 主系统进程 -->
+        <mxCell id="process-main" value="智慧幼教AI评估系统&#xa;主处理进程" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#2196F3;strokeWidth=3;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="480" width="200" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程1: 用户管理 -->
+        <mxCell id="process-1" value="P1&#xa;用户认证&#xa;与权限管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#64B5F6;strokeColor=#2196F3;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="120" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程2: 幼儿管理 -->
+        <mxCell id="process-2" value="P2&#xa;幼儿档案&#xa;管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#64B5F6;strokeColor=#2196F3;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="550" y="120" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程3: 评估处理 -->
+        <mxCell id="process-3" value="P3&#xa;评估数据&#xa;处理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#64B5F6;strokeColor=#2196F3;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="280" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程4: AI分析 -->
+        <mxCell id="process-4" value="P4&#xa;AI智能&#xa;分析引擎" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F48FB1;strokeColor=#E91E63;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="550" y="280" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程5: 报告生成 -->
+        <mxCell id="process-5" value="P5&#xa;报告生成&#xa;与导出" style="ellipse;whiteSpace=wrap;html=1;fillColor=#64B5F6;strokeColor=#2196F3;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="750" y="280" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程6: 知识图谱 -->
+        <mxCell id="process-6" value="P6&#xa;知识图谱&#xa;查询引擎" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFB74D;strokeColor=#FF9800;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="950" y="280" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 子进程7: RAG系统 -->
+        <mxCell id="process-7" value="P7&#xa;RAG政策&#xa;检索系统" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F48FB1;strokeColor=#E91E63;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="280" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据存储 -->
+        <mxCell id="store-1" value="D1: 用户数据库" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="350" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-2" value="D2: 幼儿档案库" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="500" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-3" value="D3: 评估数据库" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="650" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-4" value="D4: 观察记录库" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="800" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-5" value="D5: 知识图谱" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="950" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-6" value="D6: 向量数据库" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-7" value="D7: ML模型库" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="720" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-8" value="D8: 报告存储" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="350" y="800" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="store-9" value="D9: 真实数据" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#FFEBEE;strokeColor=#F44336;strokeWidth=2;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="800" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据流箭头和标签 -->
+        <!-- 教师输入流 -->
+        <mxCell id="flow-1" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#4CAF50;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="entity-teacher" target="process-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-1-label" value="登录信息" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="240" y="140" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-2" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#4CAF50;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="entity-teacher" target="process-3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-2-label" value="评估数据" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="240" y="260" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 进程间数据流 -->
+        <mxCell id="flow-3" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#2196F3;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-3" target="process-4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-3-label" value="原始评估数据" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="460" y="300" width="80" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-4" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#E91E63;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-4" target="process-5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-4-label" value="AI分析结果" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="670" y="300" width="70" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-5" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#FF9800;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-6" target="process-4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="240"/>
+              <mxPoint x="610" y="240"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-5-label" value="政策标准" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="760" y="220" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据存储访问 -->
+        <mxCell id="flow-6" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;strokeColor=#9C27B0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="process-1" target="store-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-6-label" value="读写" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="420" y="460" width="40" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-7" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;strokeColor=#9C27B0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="process-2" target="store-2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-8" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;strokeColor=#9C27B0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="process-3" target="store-3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="500"/>
+              <mxPoint x="710" y="500"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="flow-9" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#9C27B0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="process-4" target="store-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="640"/>
+              <mxPoint x="1310" y="640"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-9-label" value="模型调用" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="620" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-10" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#9C27B0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="process-6" target="store-5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-10-label" value="图谱查询" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="540" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="flow-11" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#9C27B0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="process-7" target="store-6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-11-label" value="向量检索" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="540" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 输出流 -->
+        <mxCell id="flow-12" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#4CAF50;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-5" target="entity-parent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="320"/>
+              <mxPoint x="300" y="430"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-12-label" value="评估报告" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="240" y="380" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 政策输入 -->
+        <mxCell id="flow-13" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#FF9800;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="entity-policy" target="store-5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="830"/>
+              <mxPoint x="300" y="900"/>
+              <mxPoint x="1010" y="900"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-13-label" value="政策文档" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="880" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 真实数据流 -->
+        <mxCell id="flow-14" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#F44336;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="store-9" target="process-4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="680"/>
+              <mxPoint x="490" y="680"/>
+              <mxPoint x="490" y="400"/>
+              <mxPoint x="610" y="400"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-14-label" value="218条真实数据&#xa;验证与微调" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;fontColor=#F44336;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="440" width="100" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据处理细节框 -->
+        <mxCell id="detail-bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F57C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="80" width="240" height="420" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-title" value="数据处理细节" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="85" width="240" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-section1" value="输入数据类型" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=12;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="120" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-1" value="• 幼儿基本信息 (姓名/性别/年龄)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="145" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-2" value="• 五大领域评分 (1-5分制)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="165" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-3" value="• 观察记录 (文本/图片/视频)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="185" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-4" value="• Excel批量导入 (标准模板)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="205" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-section2" value="数据处理流程" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=12;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="230" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-5" value="1. 数据验证 (格式/范围/完整性)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="255" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-6" value="2. 年龄月龄转换 (统一age_month)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="275" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-7" value="3. 知识图谱匹配 (261个评估项)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="295" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-8" value="4. 规则引擎评分 (政策标准)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="315" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-9" value="5. AI深度分析 (4个ML模型+LLM)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="335" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-section3" value="输出数据格式" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=12;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="360" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-10" value="• HTML报告 (网页展示)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="385" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-11" value="• PDF文档 (打印存档)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="405" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-12" value="• Word文档 (可编辑)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="425" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-13" value="• JSON数据 (API接口)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="445" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="detail-14" value="• Excel导出 (批量数据)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="465" width="220" height="15" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据量统计 -->
+        <mxCell id="stats-bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#4CAF50;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="520" width="240" height="140" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stats-title" value="数据量统计" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="525" width="240" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stat-1" value="📊 实时处理能力：100 QPS" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="560" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stat-2" value="💾 数据存储量：10GB+" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="585" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stat-3" value="📈 日均评估量：500+" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="610" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stat-4" value="🔄 批量导入：1000条/次" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="635" width="220" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 中心连接 -->
+        <mxCell id="center-1" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-main" target="process-3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="420"/>
+              <mxPoint x="410" y="420"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="center-2" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-main" target="process-4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="420"/>
+              <mxPoint x="610" y="420"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="center-3" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-main" target="process-5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="center-4" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-main" target="process-6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="420"/>
+              <mxPoint x="1010" y="420"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="center-5" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=3;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="process-main" target="process-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="420"/>
+              <mxPoint x="1210" y="420"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

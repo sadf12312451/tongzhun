@@ -1,0 +1,106 @@
+{
+  "name": "development_predictor",
+  "version": "v1.0",
+  "metadata": {
+    "created_at": "2025-11-08T07:48:22.355523",
+    "updated_at": "2025-11-08T07:48:23.561543",
+    "training_samples": 1200,
+    "feature_names": [
+      "age_months",
+      "gender",
+      "health_score",
+      "language_score",
+      "social_score",
+      "science_score",
+      "art_score",
+      "bmi",
+      "dq_score"
+    ],
+    "performance_metrics": {
+      "3m": {
+        "health_score": {
+          "mse": 0.0017829947433930715,
+          "mae": 0.030966190656026214,
+          "r2": 0.9927654218467422
+        },
+        "language_score": {
+          "mse": 0.0013463797214469816,
+          "mae": 0.023856311480204274,
+          "r2": 0.9959132074725245
+        },
+        "social_score": {
+          "mse": 0.0024224625028897414,
+          "mae": 0.03539028469721474,
+          "r2": 0.9935433350205845
+        },
+        "science_score": {
+          "mse": 0.002102399003758681,
+          "mae": 0.02756453029314676,
+          "r2": 0.9957627835199959
+        },
+        "art_score": {
+          "mse": 0.00170957708033973,
+          "mae": 0.030090556383132933,
+          "r2": 0.9963013770687166
+        }
+      },
+      "6m": {
+        "health_score": {
+          "mse": 0.0017829947433930715,
+          "mae": 0.030966190656026214,
+          "r2": 0.9927654218467422
+        },
+        "language_score": {
+          "mse": 0.0013463797214469816,
+          "mae": 0.023856311480204274,
+          "r2": 0.9959132074725245
+        },
+        "social_score": {
+          "mse": 0.0024224625028897414,
+          "mae": 0.03539028469721474,
+          "r2": 0.9935433350205845
+        },
+        "science_score": {
+          "mse": 0.002102399003758681,
+          "mae": 0.02756453029314676,
+          "r2": 0.9957627835199959
+        },
+        "art_score": {
+          "mse": 0.00170957708033973,
+          "mae": 0.030090556383132933,
+          "r2": 0.9963013770687166
+        }
+      }
+    }
+  },
+  "config": {
+    "name": "development_predictor",
+    "version": "v1.0",
+    "model_type": "predictor",
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 6,
+      "learning_rate": 0.1,
+      "objective": "reg:squarederror",
+      "booster": "gbtree",
+      "n_jobs": -1,
+      "random_state": 42,
+      "features": [
+        "age_months",
+        "gender",
+        "health_score",
+        "language_score",
+        "social_score",
+        "science_score",
+        "art_score",
+        "bmi",
+        "dq_score"
+      ],
+      "prediction_horizons": [
+        3,
+        6
+      ],
+      "confidence_threshold": 0.8
+    }
+  }
+}

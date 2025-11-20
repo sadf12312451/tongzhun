@@ -1,0 +1,22 @@
+{
+  "evaluation_date": "2025-11-08T07:48:23.637634",
+  "test_samples": 300,
+  "predictor": {
+    "predictions_generated": 0
+  },
+  "detector": {
+    "anomalies_detected": 14,
+    "anomaly_rate": 0.04666666666666667
+  },
+  "clustering": {
+    "cluster_distribution": {
+      "0": 300
+    },
+    "pattern_names": {
+      "0": "运动健康特长型"
+    }
+  },
+  "recommender": {
+    "avg_recommendations": 5.0
+  }
+}

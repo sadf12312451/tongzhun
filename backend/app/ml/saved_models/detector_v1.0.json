@@ -1,0 +1,74 @@
+{
+  "name": "anomaly_detector",
+  "version": "v1.0",
+  "metadata": {
+    "created_at": "2025-11-08T07:48:22.355843",
+    "updated_at": "2025-11-08T07:48:23.580012",
+    "training_samples": 218,
+    "feature_names": [
+      "age_months",
+      "gender",
+      "height",
+      "weight",
+      "health_score",
+      "language_score",
+      "social_score",
+      "science_score",
+      "art_score",
+      "bmi",
+      "dq_score"
+    ],
+    "performance_metrics": {}
+  },
+  "config": {
+    "name": "anomaly_detector",
+    "version": "v1.0",
+    "model_type": "detector",
+    "params": {
+      "n_estimators": 100,
+      "contamination": 0.1,
+      "random_state": 42,
+      "z_threshold": 2.5,
+      "policy_thresholds": {
+        "health_score": {
+          "min": 2.0,
+          "max": 5.0
+        },
+        "language_score": {
+          "min": 2.0,
+          "max": 5.0
+        },
+        "social_score": {
+          "min": 2.0,
+          "max": 5.0
+        },
+        "science_score": {
+          "min": 2.0,
+          "max": 5.0
+        },
+        "art_score": {
+          "min": 2.0,
+          "max": 5.0
+        },
+        "dq_score": {
+          "min": 70,
+          "max": 130
+        }
+      },
+      "anomaly_levels": {
+        "high": {
+          "score": 0.8,
+          "description": "需要立即关注"
+        },
+        "medium": {
+          "score": 0.5,
+          "description": "建议重点观察"
+        },
+        "low": {
+          "score": 0.3,
+          "description": "轻微偏离正常"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "258E9A12764F": {
+    "id": "258E9A12764F",
+    "name": "3-6岁指南.pdf",
+    "path": "/workspace/doc/3-6岁指南.pdf",
+    "type": ".pdf",
+    "size": 1099249,
+    "status": "indexed",
+    "chunks": 52,
+    "dimension": 768,
+    "model_used": "BAAI/bge-base-zh-v1.5",
+    "processed_date": "2025-11-09T02:46:57.993469",
+    "metadata": {
+      "doc_name": "3-6岁儿童学习与发展指南",
+      "level": "national",
+      "publisher": "教育部",
+      "year": "2012"
+    }
+  },
+  "13CD9BACAA1D": {
+    "id": "13CD9BACAA1D",
+    "name": "0-6岁儿童发育行为评估表.pdf",
+    "path": "/workspace/doc/0-6岁儿童发育行为评估表.pdf",
+    "type": ".pdf",
+    "size": 770725,
+    "status": "indexed",
+    "chunks": 51,
+    "dimension": 768,
+    "model_used": "BAAI/bge-base-zh-v1.5",
+    "processed_date": "2025-11-09T02:50:33.520701",
+    "metadata": {
+      "doc_name": "0-6岁儿童发育行为评估量表",
+      "level": "national",
+      "publisher": "卫健委",
+      "year": "2017"
+    }
+  }
+}

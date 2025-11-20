@@ -1,0 +1,474 @@
+{
+  "nodes": [
+    {
+      "id": "age_1",
+      "type": "age_group",
+      "label": "1月龄",
+      "age": 1
+    },
+    {
+      "id": "age_2",
+      "type": "age_group",
+      "label": "2月龄",
+      "age": 2
+    },
+    {
+      "id": "gross_motor",
+      "type": "domain",
+      "label": "大运动",
+      "description": "身体的姿势、头的平衡，以及坐、爬、立、走、跑、跳的能力"
+    },
+    {
+      "id": "fine_motor",
+      "type": "domain",
+      "label": "精细动作",
+      "description": "使用手指的能力"
+    },
+    {
+      "id": "language",
+      "type": "domain",
+      "label": "语言",
+      "description": "理解语言和语言的表达能力"
+    },
+    {
+      "id": "adaptive",
+      "type": "domain",
+      "label": "适应能力",
+      "description": "儿童对其周围自然环境和社会需要作出反应和适应的能力"
+    },
+    {
+      "id": "social",
+      "type": "domain",
+      "label": "社会行为",
+      "description": "对周围人们的交往能力和生活自理能力"
+    },
+    {
+      "id": "item_1",
+      "type": "assessment_item",
+      "label": "抬肩坐起头竖直片刻",
+      "item_id": 1,
+      "domain": "大运动"
+    },
+    {
+      "id": "item_2",
+      "type": "assessment_item",
+      "label": "俯卧头部翘动",
+      "item_id": 2,
+      "domain": "大运动"
+    },
+    {
+      "id": "item_3",
+      "type": "assessment_item",
+      "label": "触碰手掌紧握拳",
+      "item_id": 3,
+      "domain": "精细动作"
+    },
+    {
+      "id": "item_4",
+      "type": "assessment_item",
+      "label": "手的自然状态",
+      "item_id": 4,
+      "domain": "精细动作"
+    },
+    {
+      "id": "item_5",
+      "type": "assessment_item",
+      "label": "看黑白靶",
+      "item_id": 5,
+      "domain": "适应能力"
+    },
+    {
+      "id": "item_6",
+      "type": "assessment_item",
+      "label": "眼跟红球过中线",
+      "item_id": 6,
+      "domain": "适应能力"
+    },
+    {
+      "id": "item_7",
+      "type": "assessment_item",
+      "label": "自发细小喉音",
+      "item_id": 7,
+      "domain": "语言"
+    },
+    {
+      "id": "item_8",
+      "type": "assessment_item",
+      "label": "听声音有反应",
+      "item_id": 8,
+      "domain": "语言"
+    },
+    {
+      "id": "item_9",
+      "type": "assessment_item",
+      "label": "对发声的人有注视",
+      "item_id": 9,
+      "domain": "社会行为"
+    },
+    {
+      "id": "item_10",
+      "type": "assessment_item",
+      "label": "眼跟踪走动的人",
+      "item_id": 10,
+      "domain": "社会行为"
+    },
+    {
+      "id": "item_11",
+      "type": "assessment_item",
+      "label": "拉腕坐起头竖直短时",
+      "item_id": 11,
+      "domain": "大运动"
+    },
+    {
+      "id": "item_12",
+      "type": "assessment_item",
+      "label": "俯卧头抬离床面",
+      "item_id": 12,
+      "domain": "大运动"
+    },
+    {
+      "id": "item_13",
+      "type": "assessment_item",
+      "label": "花铃棒留握片刻",
+      "item_id": 13,
+      "domain": "精细动作"
+    },
+    {
+      "id": "item_14",
+      "type": "assessment_item",
+      "label": "拇指轻叩可分开",
+      "item_id": 14,
+      "domain": "精细动作"
+    },
+    {
+      "id": "item_15",
+      "type": "assessment_item",
+      "label": "即刻注意大玩具",
+      "item_id": 15,
+      "domain": "适应能力"
+    },
+    {
+      "id": "item_16",
+      "type": "assessment_item",
+      "label": "眼跟红球上下移动",
+      "item_id": 16,
+      "domain": "适应能力"
+    },
+    {
+      "id": "item_17",
+      "type": "assessment_item",
+      "label": "发a、o、e等母音",
+      "item_id": 17,
+      "domain": "语言"
+    },
+    {
+      "id": "item_18",
+      "type": "assessment_item",
+      "label": "听声音有复杂反应",
+      "item_id": 18,
+      "domain": "语言"
+    },
+    {
+      "id": "item_19",
+      "type": "assessment_item",
+      "label": "自发微笑",
+      "item_id": 19,
+      "domain": "社会行为"
+    },
+    {
+      "id": "item_20",
+      "type": "assessment_item",
+      "label": "逗引时有反应",
+      "item_id": 20,
+      "domain": "社会行为"
+    },
+    {
+      "id": "dq_优秀",
+      "type": "dq_level",
+      "label": "优秀",
+      "min_dq": 130,
+      "max_dq": null,
+      "color": "#10b981"
+    },
+    {
+      "id": "dq_良好",
+      "type": "dq_level",
+      "label": "良好",
+      "min_dq": 110,
+      "max_dq": 129,
+      "color": "#3b82f6"
+    },
+    {
+      "id": "dq_中等",
+      "type": "dq_level",
+      "label": "中等",
+      "min_dq": 80,
+      "max_dq": 109,
+      "color": "#f59e0b"
+    },
+    {
+      "id": "dq_临界偏低",
+      "type": "dq_level",
+      "label": "临界偏低",
+      "min_dq": 70,
+      "max_dq": 79,
+      "color": "#ef4444"
+    },
+    {
+      "id": "dq_智力发育障碍",
+      "type": "dq_level",
+      "label": "智力发育障碍",
+      "min_dq": null,
+      "max_dq": 69,
+      "color": "#dc2626"
+    }
+  ],
+  "edges": [
+    {
+      "source": "age_1",
+      "target": "item_1",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_1",
+      "target": "gross_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_2",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_2",
+      "target": "gross_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_3",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_3",
+      "target": "fine_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_4",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_4",
+      "target": "fine_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_5",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_5",
+      "target": "adaptive",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_6",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_6",
+      "target": "adaptive",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_7",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_7",
+      "target": "language",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_8",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_8",
+      "target": "language",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_9",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_9",
+      "target": "social",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_1",
+      "target": "item_10",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_10",
+      "target": "social",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_11",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_11",
+      "target": "gross_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_12",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_12",
+      "target": "gross_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_13",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_13",
+      "target": "fine_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_14",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_14",
+      "target": "fine_motor",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_15",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_15",
+      "target": "adaptive",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_16",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_16",
+      "target": "adaptive",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_17",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_17",
+      "target": "language",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_18",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_18",
+      "target": "language",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_19",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_19",
+      "target": "social",
+      "type": "belongs_to",
+      "label": "归属于"
+    },
+    {
+      "source": "age_2",
+      "target": "item_20",
+      "type": "applicable_to",
+      "label": "适用于"
+    },
+    {
+      "source": "item_20",
+      "target": "social",
+      "type": "belongs_to",
+      "label": "归属于"
+    }
+  ],
+  "metadata": {
+    "total_nodes": 32,
+    "total_edges": 40,
+    "total_items": 20,
+    "age_range": "1-2月龄"
+  }
+}

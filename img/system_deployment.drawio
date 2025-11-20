@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-11-13T00:00:00.000Z" agent="5.0" version="24.7.8" etag="deployment_v1">
+  <diagram name="系统部署图" id="system-deployment">
+    <mxGraphModel dx="1434" dy="827" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" background="none" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="智慧幼教AI评估系统 - 部署架构图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#2D3748;" vertex="1" parent="1">
+          <mxGeometry x="550" y="20" width="500" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 客户端层 -->
+        <mxCell id="client-layer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#4CAF50;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="80" width="1400" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="client-label" value="客户端访问层" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="110" y="85" width="150" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 客户端设备 -->
+        <mxCell id="pc" value="PC浏览器&#xa;Chrome/Edge/Firefox" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTIxLDJIM0ExLDEsMCwwLDAsMiwzVjE2YTEsMSwwLDAsMCwxLDFIOFYxOUg2djJIMThWMTlIMTZWMTdoNWExLDEsMCwwLDAsMS0xVjNBMSwxLDAsMCwwLDIxLDJaTTIwLDEzSDRWNEgyMFoiLz48L3N2Zz4=;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="100" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mobile" value="移动端&#xa;响应式Web" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTE3LDJINUEyLDIsMCwwLDAsMywyMkgyMWEyLDIsMCwwLDAsMi0yVjRBMiwyLDAsMCwwLDIxLDJaTTcsNEgxN1YxOEg3WiIvPjwvc3ZnPg==;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="500" y="100" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="tablet" value="平板设备&#xa;iPad/Android" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTE5LDNINU0xLDEsMCwwLDAsMywyMVYyMWExLDEsMCwwLDAsMS0xSDE5YTEsMSwwLDAsMCwxLTFWM0ExLDEsMCwwLDAsMTksM1pNMTcsMThIN1Y2SDE3WiIvPjwvc3ZnPg==;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="100" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="api-client" value="API客户端&#xa;第三方接入" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTcsM0g5VjVIN1Y5SDVWNUgzVjNINVYxSDdWM00xNywzSDE5VjVIMjFWN0gxOVY5SDE3VjdIMTVWNUgxN1YzTTcsOUg5VjExSDExVjlIMTNWMTFIMTVWOUgxN1YxMUgxOVYxM0gxN1YxNUgxOVYxN0gxN1YxOUgxNVYxN0gxM1YxOUgxMVYxN0g5VjE5SDdWMTdINVYxNUg3VjEzSDVWMTFIN1Y5TTcsM1Y1SDlWM0g3TTMsN0g1VjVIMy85TTE5LDNWNUM⁯VjN6Ii8+PC9zdmc+;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="100" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="wechat" value="微信小程序&#xa;(预留)" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTksMkMxMy41MywyLDE3LjI1LDUuMDUsMTcuOTIsOS4wM0MxNy4zMyw5LDE2LjczLDksMTYuMTIsOUMxMy4zNCw5LDExLjA4LDExLjI2LDExLjA4LDE0LjA0QzExLjA4LDE0LjU1LDExLjE4LDE1LjA0LDExLjM1LDE1LjVMOC43NSwxNi4yNkw5LjY2LDE1Ljc3QzkuMzUsMTUuNzksOS4wMywxNS44MSw4LjcsMTUuODFDNS4xNSwxNS44MSwyLjIzLDEzLjA0LDIuMjMsOS42M0MyLjIzLDYuMjEsNS4xNSwzLjQ0LDguNywzLjQ0QzguOTYsMy40NCw5LjIxLDMuNDUsOS40NSwzLjQ4QzkuMywzLjIxLDkuMTYsMi45Myw5LjA0LDIuNjVDOS4wMiwyLjQzLDksMi4yMiw5LDJNMTEsMy4yNUMxMS44MywzLjI1LDEyLjUsNC4yMSwxMi41LDUuMzhDMTIuNSw2LjU0LDExLjgzLDcuNSwxMSw3LjVDMTAuMTcsNy41LDkuNSw2LjU0LDkuNSw1LjM4QzkuNSw0LjIxLDEwLjE3LDMuMjUsMTEsMy4yNU02LDQuMjVDNi44Myw0LjI1LDcuNSw1LjIxLDcuNSw2LjM4QzcuNSw3LjU0LDYuODMsOC41LDYsOC41QzUuMTcsOC41LDQuNSw3LjU0LDQuNSw2LjM4QzQuNSw1LjIxLDUuMTcsNC4yNSw2LDQuMjVNMTYuMTIsMTBDMTguMzcsMTAsMjAuMjUsMTEuODgsMjAuMjUsMTQuMTNDMjAuMjUsMTYuMzgsMTguMzcsMTguMjUsMTYuMTIsMTguMjVDMTUuODcsMTguMjUsMTUuNjMsMTguMjMsMTUuMzksMTguMjFMMTMuODcsMTguNzVMMTQuNDMsMTguMjZDMTMuNDQsMTcuNjMsMTIuNzksMTYuNjcsMTIuNzksMTUuNjNDMTIuNzksMTMuODgsMTQuNjEsMTIuNSwxNi44NywxMi41QzE5LjEzLDEyLjUsMjEsMTMuODgsMjEsMTUuNjNDMjEsMTcuMDQsMTkuOTYsMTguMjIsMTguNTgsMTguNjdDMTcuOTEsMTkuNTIsMTcsMjAuMTIsMTYsMjAuMzRDMTYuMDgsMjAuMzQsMTYuMTUsMjAuMzQsMTYuMjMsMjAuMzRDMTkuNzgsMjAuMzQsMjIuNjUsMTcuNTcsMjIuNjUsMTQuMTNDMjIuNjUsMTAuNjksMTkuNzgsNy45MywxNi4yMyw3LjkzQzE2LjE5LDcuOTMsMTYuMTYsNy45MywxNi4xMiw3LjkzTTE0LjUsMTIuNUMxNSwxMi41LDE1LjQxLDEyLjkxLDE1LjQxLDEzLjQxQzE1LjQxLDEzLjkxLDE1LDEzLjMyLDE0LjUsMTQuMzJDMTQsMTQuMzIsMTMuNTksMTMuOTEsMTMuNTksMTMuNDFDMTMuNTksMTIuOTEsMTQsMTIuNSwxNC41LDEyLjVNMTguNSwxMi41QzE5LDEyLjUsMTkuNDEsMTIuOTEsMTkuNDEsMTMuNDFDMTkuNDEsMTMuOTEsMTksMTQuMzIsMTguNSwxNC4zMkMxOCwxNC4zMiwxNy41OSwxMy45MSwxNy41OSwxMy40MUMxNy41OSwxMi45MSwxOCwxMi41LDE4LjUsMTIuNVoiLz48L3N2Zz4=;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="100" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="app" value="原生APP&#xa;(预留)" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTE4LDEuNUEyLjUsIDIuNSAwIDAsMSAyMC41LDRBMi41LDIuNSAwIDAsMSAxOCw2LjVBMi41LDIuNSAwIDAsMSAxNS41LDRBMS41LDEuNSAwIDAsMSAxOCwxLjVNMTIsOEEzLDMgMCAwLDEgMTUsMTFBMywzIDAgMCwxIDEyLDE0QTMsMyAwIDAsMSA5LDExQTMsMyAwIDAsMSAxMiw4TTYsMTcuNUEyLjUsIDIuNSAwIDAsMSA4LjUsMjBBMi41LDIuNSAwIDAsMSA2LDIyLjVBMi41LDIuNSAwIDAsMSAzLjUsMjBBMi41LDIuNSAwIDAsMSA2LDE3LjVaIi8+PC9zdmc+;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="100" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- CDN层 -->
+        <mxCell id="cdn-layer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FF9800;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="200" width="1400" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cdn-label" value="CDN加速层 (可选)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="110" y="205" width="180" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cdn-1" value="静态资源CDN&#xa;CSS/JS/图片" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFB74D;strokeColor=#FF9800;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="215" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cdn-2" value="全球加速&#xa;多节点分发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFB74D;strokeColor=#FF9800;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="215" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cdn-3" value="缓存优化&#xa;边缘计算" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFB74D;strokeColor=#FF9800;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="800" y="215" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cdn-4" value="DDoS防护&#xa;CC防护" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFB74D;strokeColor=#FF9800;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="215" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 负载均衡层 -->
+        <mxCell id="lb-layer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#2196F3;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="300" width="1400" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lb-label" value="负载均衡层" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="305" width="150" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nginx" value="Nginx&#xa;反向代理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2196F3;strokeColor=#1565C0;fontSize=12;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="650" y="320" width="300" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lb-feature-1" value="负载均衡算法：轮询/权重/IP哈希" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="650" y="345" width="300" height="15" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lb-feature-2" value="健康检查 / 故障转移 / SSL终端" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="650" y="360" width="300" height="15" as="geometry"/>
+        </mxCell>
+
+        <!-- 应用服务层 -->
+        <mxCell id="app-layer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="420" width="1400" height="150" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="app-label" value="应用服务层 (Docker容器化)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="110" y="425" width="250" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 前端服务 -->
+        <mxCell id="frontend-server" value="前端服务器 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#9C27B0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="470" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="frontend-1-detail" value="Vue 3 SPA&#xa;Node.js&#xa;Port: 5173" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="200" y="500" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="frontend-server-2" value="前端服务器 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#9C27B0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="320" y="470" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="frontend-2-detail" value="Vue 3 SPA&#xa;Node.js&#xa;Port: 5173" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="320" y="500" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 后端服务 -->
+        <mxCell id="backend-server-1" value="API服务器 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#9C27B0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="470" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backend-1-detail" value="FastAPI&#xa;Python 3.10&#xa;Port: 8000" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="500" y="500" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backend-server-2" value="API服务器 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#9C27B0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="470" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backend-2-detail" value="FastAPI&#xa;Python 3.10&#xa;Port: 8001" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="620" y="500" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backend-server-3" value="API服务器 3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#9C27B0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="470" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backend-3-detail" value="FastAPI&#xa;Python 3.10&#xa;Port: 8002" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="740" y="500" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- AI服务 -->
+        <mxCell id="ai-server" value="AI推理服务器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontSize=11;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="920" y="470" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ai-detail" value="ML模型服务&#xa;GPU: A800&#xa;CUDA 12.8" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="920" y="500" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- RAG服务 -->
+        <mxCell id="rag-server" value="RAG服务器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontSize=11;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="470" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rag-detail" value="向量检索&#xa;ChromaDB&#xa;Port: 8100" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="500" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 任务队列 -->
+        <mxCell id="queue-server" value="任务队列" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#9C27B0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="470" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="queue-detail" value="Celery&#xa;Redis&#xa;异步任务" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="500" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据存储层 -->
+        <mxCell id="db-layer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#F44336;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="590" width="1400" height="150" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="db-label" value="数据存储层 (主从复制+读写分离)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="110" y="595" width="300" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 主数据库 -->
+        <mxCell id="mysql-master" value="MySQL主库" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#F44336;strokeColor=#B71C1C;fontSize=12;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="200" y="640" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mysql-master-detail" value="写操作&#xa;8GB内存" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="200" y="675" width="100" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 从数据库 -->
+        <mxCell id="mysql-slave-1" value="MySQL从库1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EF5350;strokeColor=#F44336;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="640" width="90" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mysql-slave-1-detail" value="读操作" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="330" y="685" width="90" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mysql-slave-2" value="MySQL从库2" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EF5350;strokeColor=#F44336;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="450" y="640" width="90" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mysql-slave-2-detail" value="读操作" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="450" y="685" width="90" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- Redis缓存 -->
+        <mxCell id="redis-cache" value="Redis缓存" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EF5350;strokeColor=#F44336;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="640" width="90" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="redis-detail" value="热数据&#xa;Session" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="600" y="675" width="90" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 向量数据库 -->
+        <mxCell id="chromadb-storage" value="ChromaDB" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EF5350;strokeColor=#F44336;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="750" y="640" width="90" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="chroma-detail" value="向量存储&#xa;1024维" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="750" y="675" width="90" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 文件存储 -->
+        <mxCell id="file-storage" value="文件存储" style="shape=folder;whiteSpace=wrap;html=1;fillColor=#EF5350;strokeColor=#F44336;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="640" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="file-detail" value="报告/图片&#xa;NFS/OSS" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="900" y="675" width="100" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 备份存储 -->
+        <mxCell id="backup-storage" value="备份存储" style="shape=dataStorage;whiteSpace=wrap;html=1;fillColor=#EF5350;strokeColor=#F44336;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="640" width="100" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backup-detail" value="自动备份&#xa;异地容灾" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="675" width="100" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 监控运维层 -->
+        <mxCell id="monitor-layer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#3F51B5;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="760" width="1400" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-label" value="监控运维层" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#283593;" vertex="1" parent="1">
+          <mxGeometry x="110" y="765" width="150" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-1" value="Prometheus&#xa;监控采集" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="300" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-2" value="Grafana&#xa;可视化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="450" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-3" value="ELK Stack&#xa;日志分析" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="600" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-4" value="告警系统&#xa;邮件/短信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="750" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-5" value="自动化运维&#xa;CI/CD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="900" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-6" value="健康检查&#xa;故障恢复" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="monitor-7" value="性能分析&#xa;APM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5C6BC0;strokeColor=#3F51B5;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="780" width="100" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 数据流箭头 -->
+        <mxCell id="arrow-1" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#666666;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="client-layer" target="cdn-layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow-2" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#666666;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cdn-layer" target="lb-layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow-3" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#666666;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="nginx" target="app-layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow-4" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;strokeColor=#666666;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="app-layer" target="db-layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 主从复制箭头 -->
+        <mxCell id="replication-1" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#F44336;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="mysql-master" target="mysql-slave-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="replication-2" value="" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#F44336;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="mysql-slave-1" target="mysql-slave-2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="replication-label" value="主从复制" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontColor=#F44336;" vertex="1" parent="1">
+          <mxGeometry x="360" y="660" width="60" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- 性能指标 -->
+        <mxCell id="perf-bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#333333;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="470" width="130" height="220" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-title" value="性能指标" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="475" width="130" height="25" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-1" value="并发用户: 10000+" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="505" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-2" value="QPS: 5000+" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="530" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-3" value="响应时间: &lt;100ms" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="555" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-4" value="可用性: 99.9%" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="580" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-5" value="存储容量: 10TB+" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="605" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-6" value="带宽: 1Gbps" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="630" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="perf-7" value="节点数: 8+" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="655" width="110" height="20" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

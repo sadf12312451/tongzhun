@@ -1,0 +1,326 @@
+"""
+认证相关 API 路由
+"""
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
+from typing import Optional
+import sqlite3
+from datetime import datetime
+
+from app.core.auth import verify_password, create_tokens, decode_token
+from app.api.deps import get_current_user
+
+router = APIRouter(prefix="/api/auth", tags=["认证"])
+
+# 请求和响应模型
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+    role: Optional[str] = None  # teacher/parent/admin
+
+class LoginResponse(BaseModel):
+    code: int = 200
+    message: str = "登录成功"
+    data: dict
+
+class UserInfo(BaseModel):
+    id: str
+    username: str
+    full_name: str
+    role: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    avatar_url: Optional[str] = None
+    class_info: Optional[dict] = None
+    children_info: Optional[list] = None
+
+@router.post("/login", response_model=LoginResponse)
+async def login(request: LoginRequest):
+    """
+    用户登录
+    - 支持教师、家长、管理员登录
+    - 返回 JWT token 和用户信息
+    """
+    conn = sqlite3.connect('kindergarten.db')
+    cursor = conn.cursor()
+
+    # 查询用户
+    cursor.execute('''
+        SELECT id, username, password_hash, full_name, role, phone, email, avatar_url, status
+        FROM users
+        WHERE username = ?
+    ''', (request.username,))
+
+    user = cursor.fetchone()
+
+    if not user:
+        conn.close()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="用户名或密码错误"
+        )
+
+    # 验证密码（由于迁移脚本使用的是SHA256，这里需要特殊处理）
+    import hashlib
+    password_hash = hashlib.sha256(request.password.encode()).hexdigest()
+
+    if user[2] != password_hash:
+        conn.close()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="用户名或密码错误"
+        )
+
+    # 检查用户状态
+    if user[8] != 'active':
+        conn.close()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="账号已被禁用"
+        )
+
+    # 检查角色
+    if request.role and user[4] != request.role:
+        conn.close()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"该账号不是{request.role}角色"
+        )
+
+    user_id = user[0]
+    user_role = user[4]
+
+    # 获取额外信息
+    class_info = None
+    children_info = None
+
+    if user_role == "teacher":
+        # 获取教师的班级信息
+        cursor.execute('''
+            SELECT t.employee_id, t.position, c.id, c.name, c.grade
+            FROM teachers t
+            LEFT JOIN classes c ON t.class_id = c.id
+            WHERE t.user_id = ?
+        ''', (user_id,))
+        teacher_info = cursor.fetchone()
+        if teacher_info and teacher_info[2]:
+            class_info = {
+                "id": teacher_info[2],
+                "name": teacher_info[3],
+                "grade": teacher_info[4],
+                "position": teacher_info[1]
+            }
+
+    elif user_role == "parent":
+        # 获取家长的孩子信息
+        cursor.execute('''
+            SELECT c.id, c.name, c.gender, c.age_months, cl.name as class_name
+            FROM parents p
+            JOIN parent_child pc ON p.id = pc.parent_id
+            JOIN children c ON pc.child_id = c.id
+            LEFT JOIN classes cl ON c.class_id = cl.id
+            WHERE p.user_id = ?
+        ''', (user_id,))
+        children = cursor.fetchall()
+        children_info = [
+            {
+                "id": child[0],
+                "name": child[1],
+                "gender": child[2],
+                "age_months": child[3],
+                "age_text": f"{child[3]//12}岁{child[3]%12}个月",
+                "class_name": child[4]
+            }
+            for child in children
+        ]
+
+    conn.close()
+
+    # 创建 tokens
+    tokens = create_tokens(user_id, user_role)
+
+    # 构建响应
+    response_data = {
+        "token": tokens["access_token"],
+        "refresh_token": tokens["refresh_token"],
+        "user": {
+            "id": user[0],
+            "username": user[1],
+            "full_name": user[3],
+            "role": user[4],
+            "phone": user[5],
+            "email": user[6],
+            "avatar_url": user[7]
+        }
+    }
+
+    if class_info:
+        response_data["user"]["class_info"] = class_info
+    if children_info:
+        response_data["user"]["children_info"] = children_info
+
+    return LoginResponse(data=response_data)
+
+@router.post("/logout")
+async def logout(current_user: dict = Depends(get_current_user)):
+    """
+    用户登出
+    注：JWT 是无状态的，实际登出操作应在客户端删除 token
+    """
+    return {
+        "code": 200,
+        "message": "登出成功",
+        "data": {
+            "user_id": current_user["id"],
+            "username": current_user["username"]
+        }
+    }
+
+@router.post("/refresh")
+async def refresh_token(refresh_token: str):
+    """
+    刷新访问令牌
+    使用 refresh_token 获取新的 access_token
+    """
+    payload = decode_token(refresh_token)
+
+    if not payload or payload.get("type") != "refresh":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="无效的刷新令牌"
+        )
+
+    user_id = payload.get("sub")
+    role = payload.get("role")
+
+    if not user_id or not role:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="无效的刷新令牌"
+        )
+
+    # 创建新的访问令牌
+    tokens = create_tokens(user_id, role)
+
+    return {
+        "code": 200,
+        "message": "令牌刷新成功",
+        "data": {
+            "access_token": tokens["access_token"],
+            "token_type": "Bearer"
+        }
+    }
+
+@router.get("/current-user")
+async def get_current_user_info(current_user: dict = Depends(get_current_user)):
+    """
+    获取当前登录用户信息
+    """
+    conn = sqlite3.connect('kindergarten.db')
+    cursor = conn.cursor()
+
+    user_id = current_user["id"]
+    user_role = current_user["role"]
+
+    # 获取额外信息
+    additional_info = {}
+
+    if user_role == "teacher":
+        # 获取教师统计信息
+        cursor.execute('''
+            SELECT COUNT(DISTINCT a.id) as assessment_count,
+                   COUNT(DISTINCT r.id) as report_count,
+                   COUNT(DISTINCT c.id) as student_count
+            FROM teachers t
+            LEFT JOIN assessments a ON a.evaluator_id = t.user_id
+            LEFT JOIN reports r ON r.evaluator_id = t.user_id
+            LEFT JOIN classes cl ON t.class_id = cl.id
+            LEFT JOIN children c ON c.class_id = cl.id
+            WHERE t.user_id = ?
+        ''', (user_id,))
+        stats = cursor.fetchone()
+        if stats:
+            additional_info["stats"] = {
+                "assessment_count": stats[0],
+                "report_count": stats[1],
+                "student_count": stats[2]
+            }
+
+    elif user_role == "parent":
+        # 获取家长的孩子最新评估
+        cursor.execute('''
+            SELECT c.name, MAX(a.assessment_date) as last_assessment,
+                   AVG(ad.score) as avg_score
+            FROM parents p
+            JOIN parent_child pc ON p.id = pc.parent_id
+            JOIN children c ON pc.child_id = c.id
+            LEFT JOIN assessments a ON a.child_id = c.id
+            LEFT JOIN assessment_details ad ON ad.assessment_id = a.id
+            WHERE p.user_id = ?
+            GROUP BY c.id
+        ''', (user_id,))
+        children_stats = cursor.fetchall()
+        if children_stats:
+            additional_info["children_stats"] = [
+                {
+                    "name": stat[0],
+                    "last_assessment": stat[1],
+                    "avg_score": round(stat[2], 1) if stat[2] else None
+                }
+                for stat in children_stats
+            ]
+
+    conn.close()
+
+    return {
+        "code": 200,
+        "message": "获取成功",
+        "data": {
+            **current_user,
+            **additional_info
+        }
+    }
+
+@router.put("/change-password")
+async def change_password(
+    old_password: str,
+    new_password: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    修改密码
+    """
+    conn = sqlite3.connect('kindergarten.db')
+    cursor = conn.cursor()
+
+    # 验证旧密码
+    cursor.execute('SELECT password_hash FROM users WHERE id = ?', (current_user["id"],))
+    user = cursor.fetchone()
+
+    import hashlib
+    old_hash = hashlib.sha256(old_password.encode()).hexdigest()
+
+    if user[0] != old_hash:
+        conn.close()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="原密码错误"
+        )
+
+    # 更新密码
+    new_hash = hashlib.sha256(new_password.encode()).hexdigest()
+    cursor.execute('''
+        UPDATE users
+        SET password_hash = ?, updated_at = ?
+        WHERE id = ?
+    ''', (new_hash, datetime.now(), current_user["id"]))
+
+    conn.commit()
+    conn.close()
+
+    return {
+        "code": 200,
+        "message": "密码修改成功",
+        "data": None
+    }

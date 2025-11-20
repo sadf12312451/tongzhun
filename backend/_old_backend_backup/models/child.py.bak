@@ -1,0 +1,58 @@
+"""
+幼儿数据模型
+"""
+
+from sqlmodel import Field, SQLModel, Relationship
+from typing import Optional, List, TYPE_CHECKING
+from datetime import datetime
+
+if TYPE_CHECKING:
+    from app.models.assessment import Assessment, AssessmentRead
+    from app.models.report import Report
+
+
+class ChildBase(SQLModel):
+    """幼儿基础模型"""
+    name: str = Field(index=True)
+    gender: str = Field(default="male")  # male, female
+    age_month: int = Field(ge=0, le=72)  # 0-72个月
+    height: Optional[float] = None
+    weight: Optional[float] = None
+    class_name: Optional[str] = None
+    parent_phone: Optional[str] = None
+
+
+class Child(ChildBase, table=True):
+    """幼儿数据库模型"""
+    __tablename__ = "children"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    # 关系
+    assessments: List["Assessment"] = Relationship(back_populates="child")
+    reports: List["Report"] = Relationship(back_populates="child")
+
+
+class ChildCreate(ChildBase):
+    """创建幼儿时的模型"""
+    pass
+
+
+class ChildUpdate(SQLModel):
+    """更新幼儿时的模型"""
+    name: Optional[str] = None
+    gender: Optional[str] = None
+    age_month: Optional[int] = None
+    height: Optional[float] = None
+    weight: Optional[float] = None
+    class_name: Optional[str] = None
+    parent_phone: Optional[str] = None
+
+
+class ChildRead(ChildBase):
+    """读取幼儿时的模型"""
+    id: int
+    created_at: datetime
+    updated_at: datetime

@@ -1,0 +1,176 @@
+{
+  "version": "1.0.0",
+  "standard": "WS/T 580-2017",
+  "name": "0-6岁儿童发育行为评估知识图谱",
+  "description": "基于《0岁～6岁儿童发育行为评估量表》构建的政策知识图谱",
+
+  "entity_types": {
+    "age_group": {
+      "name": "年龄段",
+      "description": "儿童月龄分组",
+      "properties": ["min_age", "max_age", "age_label", "scoring_rule"]
+    },
+    "domain": {
+      "name": "能区",
+      "description": "五大发展领域",
+      "enum": ["大运动", "精细动作", "语言", "适应能力", "社会行为"]
+    },
+    "assessment_item": {
+      "name": "测查项目",
+      "description": "具体的评估测试项目",
+      "properties": ["item_id", "age_month", "domain", "description", "operation_method", "pass_criteria", "is_reportable", "requires_attention"]
+    },
+    "dq_level": {
+      "name": "发育商等级",
+      "description": "发育商评定等级",
+      "properties": ["level_name", "min_dq", "max_dq", "policy_basis", "interpretation", "recommendation"]
+    },
+    "scoring_rule": {
+      "name": "计分规则",
+      "description": "不同年龄段的评分标准",
+      "properties": ["age_range", "score_per_item", "calculation_method"]
+    }
+  },
+
+  "relation_types": {
+    "age_applicable_to": {
+      "from": "age_group",
+      "to": "assessment_item",
+      "description": "某年龄段适用的测查项目"
+    },
+    "item_belongs_to": {
+      "from": "assessment_item",
+      "to": "domain",
+      "description": "测查项目归属的能区"
+    },
+    "score_maps_to": {
+      "from": "scoring_rule",
+      "to": "dq_level",
+      "description": "评分对应的发育商等级"
+    },
+    "dq_has_policy": {
+      "from": "dq_level",
+      "to": "policy_reference",
+      "description": "发育商等级的政策依据"
+    }
+  },
+
+  "dq_levels": [
+    {
+      "level": "优秀",
+      "min_dq": 130,
+      "max_dq": null,
+      "color": "#10b981",
+      "policy_basis": "WS/T 580-2017 第5节",
+      "interpretation": "儿童发育行为水平显著超过同龄标准",
+      "recommendation": "继续保持，可适当增加挑战性活动"
+    },
+    {
+      "level": "良好",
+      "min_dq": 110,
+      "max_dq": 129,
+      "color": "#3b82f6",
+      "policy_basis": "WS/T 580-2017 第5节",
+      "interpretation": "儿童发育行为水平高于同龄标准",
+      "recommendation": "继续良好发展，注意全面培养"
+    },
+    {
+      "level": "中等",
+      "min_dq": 80,
+      "max_dq": 109,
+      "color": "#f59e0b",
+      "policy_basis": "WS/T 580-2017 第5节",
+      "interpretation": "儿童发育行为水平符合同龄标准",
+      "recommendation": "正常发展，保持现有教育方式"
+    },
+    {
+      "level": "临界偏低",
+      "min_dq": 70,
+      "max_dq": 79,
+      "color": "#ef4444",
+      "policy_basis": "WS/T 580-2017 第5节",
+      "interpretation": "儿童发育行为水平略低于同龄标准，需要关注",
+      "recommendation": "建议进行针对性干预，定期复查"
+    },
+    {
+      "level": "智力发育障碍",
+      "min_dq": null,
+      "max_dq": 69,
+      "color": "#dc2626",
+      "policy_basis": "WS/T 580-2017 第5节",
+      "interpretation": "儿童发育行为水平显著低于同龄标准",
+      "recommendation": "建议立即就医，进行专业评估和干预"
+    }
+  ],
+
+  "scoring_rules": [
+    {
+      "age_range": "1-12月龄",
+      "score_per_domain": 1.0,
+      "items_per_domain": [1, 2],
+      "item_scores": [1.0, 0.5],
+      "policy_reference": "WS/T 580-2017 第4.4.1.1节"
+    },
+    {
+      "age_range": "15-36月龄",
+      "score_per_domain": 3.0,
+      "items_per_domain": [1, 2],
+      "item_scores": [3.0, 1.5],
+      "policy_reference": "WS/T 580-2017 第4.4.1.2节"
+    },
+    {
+      "age_range": "42-84月龄",
+      "score_per_domain": 6.0,
+      "items_per_domain": [1, 2],
+      "item_scores": [6.0, 3.0],
+      "policy_reference": "WS/T 580-2017 第4.4.1.3节"
+    }
+  ],
+
+  "domains": [
+    {
+      "id": "gross_motor",
+      "name": "大运动",
+      "name_en": "Gross Motor",
+      "description": "身体的姿势、头的平衡，以及坐、爬、立、走、跑、跳的能力",
+      "policy_basis": "WS/T 580-2017 第2.1节"
+    },
+    {
+      "id": "fine_motor",
+      "name": "精细动作",
+      "name_en": "Fine Motor",
+      "description": "使用手指的能力",
+      "policy_basis": "WS/T 580-2017 第2.1节"
+    },
+    {
+      "id": "language",
+      "name": "语言",
+      "name_en": "Language",
+      "description": "理解语言和语言的表达能力",
+      "policy_basis": "WS/T 580-2017 第2.1节"
+    },
+    {
+      "id": "adaptive",
+      "name": "适应能力",
+      "name_en": "Adaptive Ability",
+      "description": "儿童对其周围自然环境和社会需要作出反应和适应的能力",
+      "policy_basis": "WS/T 580-2017 第2.1节"
+    },
+    {
+      "id": "social",
+      "name": "社会行为",
+      "name_en": "Social Behavior",
+      "description": "对周围人们的交往能力和生活自理能力",
+      "policy_basis": "WS/T 580-2017 第2.1节"
+    }
+  ],
+
+  "metadata": {
+    "created_at": "2025-11-06",
+    "standard_issue_date": "2017-10-12",
+    "standard_effective_date": "2018-04-01",
+    "issuing_authority": "中华人民共和国国家卫生和计划生育委员会",
+    "total_items": 261,
+    "age_range": "0-6岁（未满7周岁）"
+  }
+}

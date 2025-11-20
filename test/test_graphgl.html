@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试 GraphGL - echarts-gl</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        #chart {
+            width: 100%;
+            height: 600px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GraphGL 3D网络图测试</h1>
+        <div id="status" class="status">正在初始化...</div>
+        <div id="chart"></div>
+    </div>
+
+    <script>
+        const statusEl = document.getElementById('status');
+
+        // 生成测试数据
+        function generateTestData() {
+            const nodes = [];
+            const links = [];
+
+            // 生成节点
+            for (let i = 0; i < 100; i++) {
+                nodes.push({
+                    id: 'node' + i,
+                    name: '节点' + i,
+                    symbolSize: 5 + Math.random() * 10,
+                    value: Math.random() * 100,
+                    category: Math.floor(Math.random() * 5)
+                });
+            }
+
+            // 生成连接
+            for (let i = 0; i < 150; i++) {
+                links.push({
+                    source: 'node' + Math.floor(Math.random() * 100),
+                    target: 'node' + Math.floor(Math.random() * 100)
+                });
+            }
+
+            return { nodes, links };
+        }
+
+        // 初始化图表
+        async function initChart() {
+            try {
+                const chart = echarts.init(document.getElementById('chart'));
+                const { nodes, links } = generateTestData();
+
+                const option = {
+                    title: {
+                        text: 'GraphGL 测试 - WebGL加速关系图',
+                        left: 'center'
+                    },
+                    tooltip: {},
+                    legend: {
+                        data: ['类别0', '类别1', '类别2', '类别3', '类别4'],
+                        bottom: 10
+                    },
+                    series: [{
+                        type: 'graphGL',
+                        nodes: nodes,
+                        links: links,
+                        categories: [
+                            {name: '类别0'},
+                            {name: '类别1'},
+                            {name: '类别2'},
+                            {name: '类别3'},
+                            {name: '类别4'}
+                        ],
+                        forceAtlas2: {
+                            steps: 10,
+                            stopThreshold: 1,
+                            jitterTolerance: 10,
+                            edgeWeight: [1, 2],
+                            gravity: 5,
+                            edgeWeightInfluence: 1,
+                            scalingRatio: 10
+                        },
+                        symbol: 'circle',
+                        symbolSize: 10,
+                        lineStyle: {
+                            width: 1,
+                            opacity: 0.5,
+                            curveness: 0
+                        },
+                        itemStyle: {
+                            opacity: 0.9
+                        }
+                    }]
+                };
+
+                chart.setOption(option);
+
+                statusEl.className = 'status success';
+                statusEl.innerHTML = '✅ GraphGL 加载成功！支持鼠标拖拽查看';
+
+                // 响应式
+                window.addEventListener('resize', () => {
+                    chart.resize();
+                });
+
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.innerHTML = '❌ 加载失败: ' + error.message;
+                console.error(error);
+            }
+        }
+
+        // 页面加载完成后初始化
+        window.onload = initChart;
+    </script>
+</body>
+</html>

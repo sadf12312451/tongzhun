@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>陈小强 - 智能化幼儿发展评估报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .report-type {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+        }
+        .section-icon {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .info-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #333;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .chart-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        #radar-chart {
+            width: 100%;
+            height: 400px;
+        }
+        .ai-analysis {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .evaluation-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+        .tag.strength {
+            background: #48bb78;
+        }
+        .tag.improvement {
+            background: #ed8936;
+        }
+        .recommendation-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: transform 0.3s;
+        }
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .priority-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+        .activity-card {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .policy-ref {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 3px solid #4a5568;
+        }
+        .footer {
+            background: #f7fafc;
+            padding: 20px;
+            text-align: center;
+            color: #718096;
+            font-size: 0.9em;
+        }
+        @media print {
+            body { background: white; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>陈小强 - 智能化幼儿发展评估报告</h1>
+            <div class="report-type">AI智能分析报告</div>
+            <p style="margin-top: 15px;">生成日期：2025年11月11日</p>
+        </div>
+
+        <div class="content">
+            <!-- 基本信息 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>👶</span> 基本信息
+                </h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">姓名</div>
+                        <div class="info-value">陈小强</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">性别</div>
+                        <div class="info-value">男</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">年龄</div>
+                        <div class="info-value">6岁3个月</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">班级</div>
+                        <div class="info-value"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">身高</div>
+                        <div class="info-value">None cm</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">体重</div>
+                        <div class="info-value">None kg</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 发展评估雷达图 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📊</span> 发展评估可视化
+                </h2>
+                <div class="chart-container">
+                    <div id="radar-chart"></div>
+                </div>
+                <p style="text-align: center; color: #666;">
+                    综合评分：<strong style="color: #667eea; font-size: 1.5em;">4.71</strong> / 5.0
+                </p>
+            </div>
+
+            
+            <!-- AI 智能分析 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>🤖</span> AI 智能分析
+                </h2>
+                <div class="ai-analysis">
+                    <div class="evaluation-box">
+                        <h3>整体评价</h3>
+                        <p>陈小强（75个月）在各领域发展均衡且表现优异，所有领域得分均超过4.4分，整体发展水平处于同龄儿童前列，展现出良好的综合发展潜力。</p>
+                        <p style="margin-top: 10px;">
+                            发展阶段：<span class="tag">超前发展</span>
+                        </p>
+                    </div>
+
+                    <div class="evaluation-box">
+                        <h3>优势领域</h3>
+                        
+                        <span class="tag strength">语言领域</span>
+                        
+                        <span class="tag strength">社会领域</span>
+                        
+                    </div>
+
+                    <div class="evaluation-box">
+                        <h3>待提升领域</h3>
+                        
+                        <span class="tag improvement">艺术领域</span>
+                        
+                        <span class="tag improvement">健康领域</span>
+                        
+                    </div>
+
+                    
+                    <div class="evaluation-box">
+                        <h3>详细分析</h3>
+                        
+                        <h4 style="color: #667eea; margin-top: 15px;">health领域</h4>
+                        <p>健康领域得分4.44分，虽处于良好水平，但在五大领域中相对较低。根据《3-6岁儿童学习与发展指南》，6岁儿童应具备良好的生活卫生习惯、基本的安全知识和自我保护能力。建议关注精细动作发展、生活自理能力及身体协调性训练，为入学做好准备。</p>
+                        
+                        <h4 style="color: #667eea; margin-top: 15px;">language领域</h4>
+                        <p>语言领域得分4.95分，表现极为突出。符合《指南》中5-6岁儿童'能有序、连贯、清楚地讲述一件事情'的要求。展现出优秀的语言理解、表达和沟通能力，具备较强的词汇积累和语言组织能力，为后续学习奠定坚实基础。</p>
+                        
+                        <h4 style="color: #667eea; margin-top: 15px;">social领域</h4>
+                        <p>社会领域得分4.87分，表现优异。达到《指南》中'能与同伴合作开展活动''理解规则的意义并能遵守'等社会性发展目标。具备良好的同伴交往能力、情绪管理能力和规则意识，社会适应能力较强。</p>
+                        
+                        <h4 style="color: #667eea; margin-top: 15px;">science领域</h4>
+                        <p>科学领域得分4.75分，表现优秀。符合《指南》中'能发现常见物体的结构与功能之间的关系''感知和理解数、量及数量关系'等要求。具备良好的观察能力、探究兴趣和初步的逻辑思维能力。</p>
+                        
+                        <h4 style="color: #667eea; margin-top: 15px;">art领域</h4>
+                        <p>艺术领域得分4.56分，虽处于良好水平，但相对其他领域有提升空间。根据《指南》'喜欢进行艺术活动并大胆表现'的要求，建议加强艺术表现力、创造力和审美能力的培养，丰富艺术体验活动。</p>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- 个性化建议 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>💡</span> 个性化发展建议
+                </h2>
+                
+                <div class="recommendation-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>开展精细动作训练活动，如剪纸、系鞋带、使用筷子等；组织户外体育游戏，发展身体协调性</h3>
+                        <span class="priority-badge">优先级 1</span>
+                    </div>
+                    <p style="color: #666; margin-top: 10px;">
+                        <strong>领域：</strong>健康领域 |
+                        <strong>原因：</strong>健康领域相对其他领域得分较低，需要加强生活自理能力和动作协调发展
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <strong>预期效果：</strong>提升精细动作技能，增强生活自理能力，为小学入学做好准备
+                    </p>
+                </div>
+                
+                <div class="recommendation-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>提供多样化的艺术材料，鼓励自由创作；组织音乐律动、戏剧表演等艺术体验活动</h3>
+                        <span class="priority-badge">优先级 2</span>
+                    </div>
+                    <p style="color: #666; margin-top: 10px;">
+                        <strong>领域：</strong>艺术领域 |
+                        <strong>原因：</strong>艺术表现和创造力需要进一步激发和培养
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <strong>预期效果：</strong>增强艺术表现力，发展创造思维，提升审美能力
+                    </p>
+                </div>
+                
+
+                
+                <div class="evaluation-box" style="margin-top: 20px;">
+                    <h3>👨‍👩‍👧 家长指导</h3>
+                    <p>建议家长：1）鼓励孩子参与家务劳动，如整理书包、系鞋带等，培养生活自理能力；2）提供丰富的阅读材料，继续保持语言发展优势；3）多带孩子参与艺术活动，如参观美术馆、进行家庭艺术创作；4）合理安排作息时间，保证充足睡眠和户外活动；5）重视社会交往机会，培养合作精神和解决问题的能力。</p>
+                </div>
+                
+
+                
+                <div class="evaluation-box">
+                    <h3>👩‍🏫 教师建议</h3>
+                    <p>教师建议：1）设计更具挑战性的语言活动，如故事创编、辩论等，充分发挥语言优势；2）在健康领域加强精细动作训练，如使用剪刀、书写准备等活动；3）提供多元艺术体验机会，鼓励个性化艺术表达；4）组织合作性游戏，进一步发展社会交往能力；5）关注幼小衔接准备，培养良好的学习习惯。</p>
+                </div>
+                
+            </div>
+            
+
+            <!-- 政策参考 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📚</span> 政策标准参考
+                </h2>
+                
+                <div class="policy-ref">
+                    <h4>/workspace/doc/0-6岁儿童发育行为评估表.pdf</h4>
+                    <p style="margin-top: 10px; color: #4a5568;">WS/T 580—2017 
+1 0岁～6岁儿童发育行为评估量表  
+1 范围 
+本标准规定了 0岁～6岁（未满7周岁）儿童发育行为评估量表的评估内容、测查方法、发育商参考
+范围以及量表的使用。  
+本标准适用于 0岁～6岁(未满7周岁)儿童发育行为水平 的评估,是评估儿童发育行为水平 的诊断量
+表。 
+2 术语和定义  
+下列术语和定义适用于本文件。  
+2.1  
+能区  attribute ...</p>
+                    <p style="margin-top: 5px; color: #a0aec0; font-size: 0.9em;">
+                        相关度：0.59
+                    </p>
+                </div>
+                
+                <div class="policy-ref">
+                    <h4>/workspace/doc/3-6岁指南.pdf</h4>
+                    <p style="margin-top: 10px; color: #4a5568;">— 3 — 一、健康  
+健康是指人在身体、心理和社会适应方面的良好状态。幼儿阶
+段是儿童身体发育和机能发展极为迅速的时期，也是形成安全感和
+乐观态度的重要阶段。 发育良好的身体、愉快的情绪、强健的体质、
+协调的动作、良好的生活习惯和基本生活能力是幼儿身心健康的重
+要标志，也是 其它领域学习与发展的基础。   
+为有效促进幼儿身心健康发展，成人应为幼儿 提供合理均衡的
+营养，保证充足的睡眠和适宜的...</p>
+                    <p style="margin-top: 5px; color: #a0aec0; font-size: 0.9em;">
+                        相关度：0.62
+                    </p>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>本报告由智慧幼教AI评估系统生成</p>
+            
+            <p>AI模型：deepseek-chat | RAG检索：2条政策</p>
+            
+            <p>生成时间：2025-11-11T06:52:52.137156</p>
+        </div>
+    </div>
+
+    <script>
+        // 绘制雷达图
+        var radarChart = echarts.init(document.getElementById('radar-chart'));
+        var option = {
+            title: {
+                text: '五大领域发展水平',
+                left: 'center'
+            },
+            tooltip: {},
+            radar: {
+                indicator: [
+                    { name: '健康', max: 5 },
+                    { name: '语言', max: 5 },
+                    { name: '社会', max: 5 },
+                    { name: '科学', max: 5 },
+                    { name: '艺术', max: 5 }
+                ],
+                shape: 'polygon',
+                splitNumber: 5,
+                axisLine: {
+                    lineStyle: {
+                        color: 'rgba(102, 126, 234, 0.3)'
+                    }
+                },
+                splitLine: {
+                    lineStyle: {
+                        color: 'rgba(102, 126, 234, 0.2)'
+                    }
+                }
+            },
+            series: [{
+                type: 'radar',
+                data: [{
+                    value: [
+                        4.44,
+                        4.95,
+                        4.87,
+                        4.75,
+                        4.56
+                    ],
+                    name: '当前水平',
+                    areaStyle: {
+                        color: 'rgba(102, 126, 234, 0.3)'
+                    },
+                    lineStyle: {
+                        color: '#667eea',
+                        width: 2
+                    },
+                    itemStyle: {
+                        color: '#667eea'
+                    }
+                }]
+            }]
+        };
+        radarChart.setOption(option);
+
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            radarChart.resize();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "258E9A12764F": {
+    "id": "258E9A12764F",
+    "name": "3-6岁指南.pdf",
+    "path": "/workspace/doc/3-6岁指南.pdf",
+    "type": ".pdf",
+    "size": 1099249,
+    "status": "processing",
+    "chunks": 0,
+    "dimension": 0,
+    "model_used": "",
+    "processed_date": "",
+    "metadata": {
+      "doc_name": "3-6岁儿童学习与发展指南",
+      "level": "national",
+      "publisher": "教育部",
+      "year": "2012"
+    }
+  }
+}

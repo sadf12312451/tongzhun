@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧幼教AI评估系统 - 知识图谱可视化仪表板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 1s;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .nav-tabs {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-tab:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 1s;
+        }
+
+        .visualization-frame {
+            width: 100%;
+            height: 800px;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .description {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .description h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .description p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌟 智慧幼教AI评估系统</h1>
+        <p>基于WS/T 580-2017标准的知识图谱可视化仪表板</p>
+    </div>
+
+    <div class="container">
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number">261</div>
+                <div class="stat-label">评估项目</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label">发展领域</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">84</div>
+                <div class="stat-label">月龄跨度</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">298</div>
+                <div class="stat-label">知识实体</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">819</div>
+                <div class="stat-label">关系连接</div>
+            </div>
+        </div>
+
+        <!-- 导航标签 -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showVisualization('sunburst')">旭日图</div>
+            <div class="nav-tab" onclick="showVisualization('3d')">3D网络</div>
+            <div class="nav-tab" onclick="showVisualization('circle')">圆形包装</div>
+            <div class="nav-tab" onclick="showVisualization('heatmap')">时间热力图</div>
+            <div class="nav-tab" onclick="showVisualization('radar')">雷达对比</div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <div id="sunburst" class="viz-content">
+                <div class="description">
+                    <h3>📊 旭日图 - 层次结构展示</h3>
+                    <p>以同心圆的方式展示知识图谱的层次结构，从中心向外依次为：系统核心 → 五大发展领域 → 年龄段分组 → 具体评估项目。点击任意扇形可以放大查看细节。</p>
+                </div>
+                <iframe src="kg_visual_sunburst.html" class="visualization-frame"></iframe>
+            </div>
+
+            <div id="3d" class="viz-content" style="display: none;">
+                <div class="description">
+                    <h3>🌐 3D网络图 - 空间关系展示</h3>
+                    <p>在三维空间中展示知识实体之间的关系网络，支持旋转、缩放和拖动操作，帮助您从不同角度观察知识结构。</p>
+                </div>
+                <iframe src="kg_visual_3d_network.html" class="visualization-frame"></iframe>
+            </div>
+
+            <div id="circle" class="viz-content" style="display: none;">
+                <div class="description">
+                    <h3>🔵 圆形包装图 - 分布密度展示</h3>
+                    <p>使用大小不同的圆形表示各领域、各年龄段的评估项目数量，圆形越大表示该类别的项目越多。</p>
+                </div>
+                <iframe src="kg_visual_circle_packing.html" class="visualization-frame"></iframe>
+            </div>
+
+            <div id="heatmap" class="viz-content" style="display: none;">
+                <div class="description">
+                    <h3>🔥 时间线热力图 - 发展进程展示</h3>
+                    <p>展示0-7岁儿童在五大发展领域的评估项目分布密度，颜色越深表示该月龄段的评估项目越密集。</p>
+                </div>
+                <iframe src="kg_visual_heatmap.html" class="visualization-frame"></iframe>
+            </div>
+
+            <div id="radar" class="viz-content" style="display: none;">
+                <div class="description">
+                    <h3>📡 雷达对比图 - 多维度对比</h3>
+                    <p>对比不同年龄段在五大发展领域的能力分布特征，帮助理解儿童发展的阶段性特点。</p>
+                </div>
+                <iframe src="kg_visual_radar.html" class="visualization-frame"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2024 智慧幼教AI评估系统 | 基于国家卫生健康委员会WS/T 580-2017标准</p>
+    </div>
+
+    <script>
+        function showVisualization(type) {
+            // 隐藏所有内容
+            document.querySelectorAll('.viz-content').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // 移除所有active类
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // 显示选中的内容
+            document.getElementById(type).style.display = 'block';
+
+            // 添加active类到选中的标签
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+    

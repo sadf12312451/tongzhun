@@ -1,0 +1,30 @@
+{
+  "training_date": "2025-11-08T07:48:23.597764",
+  "training_method": "Transfer Learning (Pre-train + Fine-tune)",
+  "pretrain_data": "Policy-based generated data (1500 samples)",
+  "finetune_data": "Real children data (218 samples)",
+  "models": {
+    "predictor": {
+      "file": "predictor_v1.0.pkl",
+      "trained_on": "Generated data only",
+      "status": "Pre-trained"
+    },
+    "detector": {
+      "file": "detector_v1.0.pkl",
+      "trained_on": "Generated + Real data",
+      "status": "Fine-tuned"
+    },
+    "clustering": {
+      "file": "clustering_v1.0.pkl",
+      "trained_on": "Generated + Real data",
+      "status": "Fine-tuned"
+    },
+    "recommender": {
+      "file": "recommender_v1.0.pkl",
+      "trained_on": "Generated data only",
+      "status": "Pre-trained"
+    }
+  },
+  "gpu_used": "NVIDIA L40",
+  "framework": "XGBoost + scikit-learn"
+}

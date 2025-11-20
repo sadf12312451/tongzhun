@@ -1,0 +1,35 @@
+{
+  "name": "personalized_recommender",
+  "version": "v1.0",
+  "metadata": {
+    "created_at": "2025-11-08T07:48:22.355963",
+    "updated_at": "2025-11-08T07:48:23.597489",
+    "training_samples": 1500,
+    "feature_names": [],
+    "performance_metrics": {},
+    "success_cases": 0,
+    "activities": 10
+  },
+  "config": {
+    "name": "personalized_recommender",
+    "version": "v1.0",
+    "model_type": "recommender",
+    "params": {
+      "strategy_weights": {
+        "policy_based": 0.4,
+        "pattern_based": 0.3,
+        "weakness_based": 0.2,
+        "success_based": 0.1
+      },
+      "top_k": 5,
+      "activity_categories": [
+        "运动游戏",
+        "语言活动",
+        "社交互动",
+        "科学探索",
+        "艺术创作"
+      ],
+      "min_relevance_score": 0.7
+    }
+  }
+}

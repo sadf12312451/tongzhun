@@ -1,0 +1,43 @@
+# HTTP 代理端口
+port: 7890
+
+# SOCKS5 代理端口
+socks-port: 7891
+
+# 允许局域网连接
+allow-lan: true
+
+# 监听地址
+bind-address: '*'
+
+# 规则模式
+mode: rule
+
+# 日志级别
+log-level: info
+
+# 外部控制
+external-controller: 127.0.0.1:9090
+
+# 代理节点 - 您需要在这里添加您的节点
+proxies:
+  # 这里添加您的代理节点配置
+  # 示例配置（请替换为您的实际节点）
+  # - name: "示例节点"
+  #   type: ss
+  #   server: your-server.com
+  #   port: 8388
+  #   cipher: aes-256-gcm
+  #   password: your-password
+
+# 代理组
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - DIRECT
+
+# 规则
+rules:
+  - DOMAIN-SUFFIX,anyrouter.top,🚀 节点选择
+  - MATCH,DIRECT

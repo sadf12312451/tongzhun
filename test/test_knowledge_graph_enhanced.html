@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识图谱增强版测试 - 旭日图和3D网络</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .tabs {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .tab {
+            padding: 12px 24px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .tab:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 600px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .chart {
+            width: 100%;
+            height: 600px;
+        }
+        .loading {
+            text-align: center;
+            padding: 100px;
+            color: #666;
+        }
+        .error {
+            color: red;
+            padding: 20px;
+            background: #fee;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .status {
+            color: green;
+            padding: 10px;
+            background: #efe;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 知识图谱增强版测试</h1>
+            <p>旭日图和3D网络图功能验证</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('sunburst')">☀️ 旭日图</div>
+            <div class="tab" onclick="switchTab('3d')">🌐 3D网络图</div>
+            <div class="tab" onclick="switchTab('force')">🔗 力导向图</div>
+        </div>
+
+        <div class="chart-container">
+            <div id="status" class="status"></div>
+            <div id="chart" class="chart"></div>
+        </div>
+    </div>
+
+    <script>
+        let chart = null;
+        let currentMode = 'sunburst';
+
+        // 切换标签
+        function switchTab(mode) {
+            currentMode = mode;
+
+            // 更新标签状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 加载对应的图表
+            loadChart(mode);
+        }
+
+        // 加载图表
+        async function loadChart(mode) {
+            const statusEl = document.getElementById('status');
+            const chartEl = document.getElementById('chart');
+
+            // 清除旧图表
+            if (chart) {
+                chart.dispose();
+            }
+
+            statusEl.innerHTML = '加载中...';
+
+            try {
+                switch(mode) {
+                    case 'sunburst':
+                        await loadSunburst();
+                        break;
+                    case '3d':
+                        await load3DNetwork();
+                        break;
+                    case 'force':
+                        await loadForceGraph();
+                        break;
+                }
+                statusEl.innerHTML = `✅ ${mode}图表加载成功`;
+            } catch (error) {
+                statusEl.innerHTML = `❌ 加载失败: ${error.message}`;
+                console.error(error);
+            }
+        }
+
+        // 加载旭日图
+        async function loadSunburst() {
+            const response = await fetch('http://localhost:8000/api/knowledge-graph/hierarchy');
+            const result = await response.json();
+
+            if (result.code !== 200) {
+                throw new Error(result.message || '数据加载失败');
+            }
+
+            chart = echarts.init(document.getElementById('chart'));
+
+            const option = {
+                title: {
+                    text: '知识图谱层级结构 - 旭日图',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 20,
+                        fontWeight: 'bold'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: (params) => {
+                        const { name, value, data } = params;
+                        if (data && data.itemData) {
+                            return `
+                                <div style="padding: 10px;">
+                                    <strong>${name}</strong><br/>
+                                    月龄：${data.itemData.age_month}个月<br/>
+                                    领域：${data.itemData.domain}<br/>
+                                    点击查看详情
+                                </div>
+                            `;
+                        }
+                        return `${name}: ${value}项`;
+                    }
+                },
+                series: [{
+                    type: 'sunburst',
+                    data: result.data.children,
+                    radius: [0, '90%'],
+                    label: {
+                        fontSize: 10,
+                        color: '#333',
+                        rotate: 'radial'
+                    },
+                    itemStyle: {
+                        borderRadius: 5,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    levels: [
+                        {},
+                        {
+                            // 1级：领域
+                            r0: '0%',
+                            r: '35%',
+                            label: {
+                                fontSize: 14,
+                                fontWeight: 'bold'
+                            },
+                            itemStyle: {
+                                color: {
+                                    type: 'radial',
+                                    x: 0.5,
+                                    y: 0.5,
+                                    r: 0.5,
+                                    colorStops: [{
+                                        offset: 0, color: '#FF6B9D'
+                                    }, {
+                                        offset: 1, color: '#FFC9DD'
+                                    }]
+                                }
+                            }
+                        },
+                        {
+                            // 2级：年龄段
+                            r0: '35%',
+                            r: '60%',
+                            label: {
+                                fontSize: 12
+                            }
+                        },
+                        {
+                            // 3级：评估项
+                            r0: '60%',
+                            r: '90%',
+                            label: {
+                                position: 'outside',
+                                fontSize: 10,
+                                silent: false
+                            },
+                            itemStyle: {
+                                borderWidth: 1
+                            }
+                        }
+                    ],
+                    emphasis: {
+                        focus: 'ancestor',
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+
+            chart.setOption(option);
+
+            // 点击事件
+            chart.on('click', (params) => {
+                if (params.data && params.data.itemData) {
+                    alert(`评估项目详情:\n\n${JSON.stringify(params.data.itemData, null, 2)}`);
+                }
+            });
+        }
+
+        // 加载3D网络图
+        async function load3DNetwork() {
+            const response = await fetch('http://localhost:8000/api/knowledge-graph/network-3d?limit=100');
+            const result = await response.json();
+
+            if (result.code !== 200) {
+                throw new Error(result.message || '数据加载失败');
+            }
+
+            chart = echarts.init(document.getElementById('chart'));
+
+            const option = {
+                backgroundColor: '#f5f5f5',
+                title: {
+                    text: '知识图谱3D网络',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 20,
+                        fontWeight: 'bold'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: (params) => {
+                        if (params.dataType === 'node') {
+                            return `
+                                <div style="padding: 10px;">
+                                    <strong>${params.data.name}</strong><br/>
+                                    类型：${params.data.type}<br/>
+                                    ${params.data.type === 'AssessmentItem' ? '点击查看详情' : ''}
+                                </div>
+                            `;
+                        }
+                        return '';
+                    }
+                },
+                series: [{
+                    type: 'graph3D',
+                    nodes: result.data.nodes.map(node => ({
+                        ...node,
+                        itemStyle: {
+                            color: getNodeColor(node.type),
+                            opacity: 0.9
+                        }
+                    })),
+                    edges: result.data.links,
+                    layout: 'force3D',
+                    symbol: 'sphere',
+                    symbolSize: node => node.symbolSize || 10,
+                    lineStyle: {
+                        color: 'rgba(150, 150, 150, 0.3)',
+                        width: 1,
+                        opacity: 0.5
+                    },
+                    forceAtlas2: {
+                        steps: 5,
+                        stopThreshold: 20,
+                        gravity: 5,
+                        scalingRatio: 10
+                    },
+                    viewControl: {
+                        projection: 'perspective',
+                        autoRotate: true,
+                        autoRotateSpeed: 5,
+                        distance: 200,
+                        alpha: 30,
+                        beta: 30
+                    }
+                }]
+            };
+
+            chart.setOption(option);
+
+            // 点击事件
+            chart.on('click', (params) => {
+                if (params.dataType === 'node') {
+                    alert(`节点信息:\n\nID: ${params.data.id}\n名称: ${params.data.name}\n类型: ${params.data.type}`);
+                }
+            });
+        }
+
+        // 加载力导向图
+        async function loadForceGraph() {
+            const response = await fetch('http://localhost:8000/api/knowledge-graph/structure?limit=50');
+            const result = await response.json();
+
+            if (result.code !== 200) {
+                throw new Error(result.message || '数据加载失败');
+            }
+
+            chart = echarts.init(document.getElementById('chart'));
+
+            const nodes = result.data.nodes.map(node => ({
+                id: node.id,
+                name: node.label || node.id,
+                symbolSize: node.type === 'domain' ? 60 : (node.type === 'age_group' ? 40 : 20),
+                itemStyle: {
+                    color: getNodeColor(node.type)
+                }
+            }));
+
+            const links = result.data.edges.map(edge => ({
+                source: edge.source,
+                target: edge.target
+            }));
+
+            const option = {
+                title: {
+                    text: '知识图谱力导向图',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 20,
+                        fontWeight: 'bold'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item'
+                },
+                series: [{
+                    type: 'graph',
+                    layout: 'force',
+                    data: nodes,
+                    links: links,
+                    roam: true,
+                    label: {
+                        show: true,
+                        position: 'right'
+                    },
+                    force: {
+                        repulsion: 300,
+                        gravity: 0.1,
+                        edgeLength: 150
+                    }
+                }]
+            };
+
+            chart.setOption(option);
+        }
+
+        // 获取节点颜色
+        function getNodeColor(type) {
+            const colorMap = {
+                'Domain': '#FF6B9D',
+                'domain': '#FF6B9D',
+                'AgeGroup': '#4ECDC4',
+                'age_group': '#4ECDC4',
+                'AgePhase': '#4ECDC4',
+                'AssessmentItem': '#FFD93D',
+                'assessment_item': '#FFD93D',
+                'PolicyStandard': '#95E77E',
+                'DQLevel': '#A8E6CF'
+            };
+            return colorMap[type] || '#999999';
+        }
+
+        // 初始化
+        window.onload = function() {
+            loadChart('sunburst');
+        };
+
+        // 响应式
+        window.addEventListener('resize', () => {
+            if (chart) {
+                chart.resize();
+            }
+        });
+    </script>
+</body>
+</html>
