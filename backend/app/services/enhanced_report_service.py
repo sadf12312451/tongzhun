@@ -57,7 +57,8 @@ class EnhancedReportService:
             Report对象（已保存到数据库）
         """
         # Step 1: 准备基础数据（✅ 适配新数据库）
-        from app.models import Child, Class
+        from app.models import Child, Class, ChildHealthRecord
+        from sqlmodel import select, col
 
         child = self.session.get(Child, assessment.child_id)
         if not child:
@@ -70,6 +71,19 @@ class EnhancedReportService:
             if class_obj:
                 class_name = class_obj.name
 
+        # 查询最新健康记录
+        health_record = None
+        try:
+            health_statement = select(ChildHealthRecord).where(
+                ChildHealthRecord.child_id == assessment.child_id
+            ).order_by(col(ChildHealthRecord.record_date).desc()).limit(1)
+            health_records = self.session.exec(health_statement).all()
+            if health_records:
+                health_record = health_records[0]
+                logger.info(f"✅ 找到幼儿 {child.name} 的健康记录")
+        except Exception as e:
+            logger.warning(f"查询健康记录失败: {e}")
+
         # 计算月龄
         age_months = child.calculated_age_months
 
@@ -77,8 +91,13 @@ class EnhancedReportService:
             'name': child.name,
             'gender': '男' if child.gender == 'male' else '女',
             'age_month': age_months,
-            'height': None,  # 当前数据库暂无此字段
-            'weight': None,  # 当前数据库暂无此字段
+            'height': health_record.height if health_record else None,
+            'weight': health_record.weight if health_record else None,
+            'bmi': health_record.bmi if health_record else None,
+            'blood_type': health_record.blood_type if health_record else None,
+            'vision_left': health_record.vision_left if health_record else None,
+            'vision_right': health_record.vision_right if health_record else None,
+            'allergies': health_record.allergies if health_record else None,
             'class_name': class_name
         }
 
@@ -424,8 +443,12 @@ class EnhancedReportService:
                 "age_month": child_data['age_month'],
                 "height": child_data['height'],
                 "weight": child_data['weight'],
-                "class": child_data['class_name'],
-                "bmi": round(child_data['weight'] / ((child_data['height'] / 100) ** 2), 1) if child_data['height'] and child_data['weight'] else None
+                "bmi": child_data.get('bmi') or (round(child_data['weight'] / ((child_data['height'] / 100) ** 2), 1) if child_data['height'] and child_data['weight'] else None),
+                "blood_type": child_data.get('blood_type'),
+                "vision_left": child_data.get('vision_left'),
+                "vision_right": child_data.get('vision_right'),
+                "allergies": child_data.get('allergies'),
+                "class": child_data['class_name']
             },
 
             # 评估分数
@@ -1360,14 +1383,42 @@ class EnhancedReportService:
                         <div class="info-label">班级</div>
                         <div class="info-value">{{ child_info.class }}</div>
                     </div>
+                    {% if child_info.height %}
                     <div class="info-item">
                         <div class="info-label">身高</div>
                         <div class="info-value">{{ child_info.height }} cm</div>
                     </div>
+                    {% endif %}
+                    {% if child_info.weight %}
                     <div class="info-item">
                         <div class="info-label">体重</div>
                         <div class="info-value">{{ child_info.weight }} kg</div>
                     </div>
+                    {% endif %}
+                    {% if child_info.bmi %}
+                    <div class="info-item">
+                        <div class="info-label">BMI</div>
+                        <div class="info-value">{{ child_info.bmi }}</div>
+                    </div>
+                    {% endif %}
+                    {% if child_info.blood_type %}
+                    <div class="info-item">
+                        <div class="info-label">血型</div>
+                        <div class="info-value">{{ child_info.blood_type }}型</div>
+                    </div>
+                    {% endif %}
+                    {% if child_info.vision_left or child_info.vision_right %}
+                    <div class="info-item">
+                        <div class="info-label">视力</div>
+                        <div class="info-value">左{{ child_info.vision_left or '--' }} / 右{{ child_info.vision_right or '--' }}</div>
+                    </div>
+                    {% endif %}
+                    {% if child_info.allergies %}
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <div class="info-label">过敏史</div>
+                        <div class="info-value">{{ child_info.allergies }}</div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 
@@ -1574,9 +1625,23 @@ class EnhancedReportService:
 | 性别 | {content['child_info']['gender']} |
 | 年龄 | {content['child_info']['age']} |
 | 班级 | {content['child_info']['class']} |
-| 身高 | {content['child_info']['height']} cm |
-| 体重 | {content['child_info']['weight']} kg |
+"""
+        # 添加健康档案数据（如果存在）
+        child_info = content['child_info']
+        if child_info.get('height'):
+            md_content += f"| 身高 | {child_info['height']} cm |\n"
+        if child_info.get('weight'):
+            md_content += f"| 体重 | {child_info['weight']} kg |\n"
+        if child_info.get('bmi'):
+            md_content += f"| BMI | {child_info['bmi']} |\n"
+        if child_info.get('blood_type'):
+            md_content += f"| 血型 | {child_info['blood_type']}型 |\n"
+        if child_info.get('vision_left') or child_info.get('vision_right'):
+            md_content += f"| 视力 | 左{child_info.get('vision_left', '--')} / 右{child_info.get('vision_right', '--')} |\n"
+        if child_info.get('allergies'):
+            md_content += f"| 过敏史 | {child_info['allergies']} |\n"
 
+        md_content += """
 ## 📊 发展评估
 
 | 领域 | 得分 |

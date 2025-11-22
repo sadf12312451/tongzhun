@@ -1,13 +1,16 @@
 """
 AI聊天API - 整合RAG系统和DeepSeek LLM
+支持流式输出，避免前端长时间等待
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Body
+from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, AsyncGenerator
 from datetime import datetime
 import logging
 import json
+import asyncio
 
 from app.db.database import get_session
 from app.models import User
@@ -135,7 +138,7 @@ async def send_message(
         )
 
         # 4. 调用DeepSeek生成回复
-        ai_response = await call_deepseek(enhanced_prompt)
+        ai_response = await call_deepseek(enhanced_prompt, message)
 
         # 5. 添加AI回复到会话
         session.add_message("assistant", ai_response["content"])
@@ -146,7 +149,8 @@ async def send_message(
             "message": ai_response["content"],
             "sources": [],
             "suggestions": [],
-            "confidence": ai_response.get("confidence", 0.8)
+            "confidence": ai_response.get("confidence", 0.8),
+            "model_used": ai_response.get("model_used", "deepseek-chat")  # 记录使用的模型
         }
 
         # 添加来源信息
@@ -269,51 +273,134 @@ async def build_enhanced_prompt(
     return "\n".join(prompt_parts)
 
 
-async def call_deepseek(prompt: str) -> Dict[str, Any]:
-    """调用DeepSeek API"""
+async def call_deepseek(prompt: str, user_message: str = "") -> Dict[str, Any]:
+    """调用DeepSeek API - 支持智能模型切换"""
     import httpx
+    import os
+
+    # 智能选择模型
+    # 检测是否为复杂问题或需要深度分析
+    complex_keywords = ["为什么", "怎么办", "如何解决", "深入分析", "详细说明", "比较", "评估"]
+    simple_keywords = ["是什么", "定义", "标准", "范围"]
+
+    use_reasoning = False
+
+    # 基于用户消息判断
+    if user_message:
+        if any(keyword in user_message for keyword in complex_keywords):
+            use_reasoning = True
+            logger.info("⚡ 检测到复杂问题 -> 使用深度推理模型 (R1)")
+        elif len(user_message) > 100:  # 长问题
+            use_reasoning = True
+            logger.info("📝 检测到长问题 -> 使用深度推理模型 (R1)")
+        else:
+            logger.info("🚀 简单问题 -> 使用快速模型 (V3)")
+
+    # 选择模型
+    model = deepseek_service.MODEL_REASONING if use_reasoning else deepseek_service.MODEL_FAST
 
     # 获取API密钥
     api_key = deepseek_service._get_next_api_key()
 
-    try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                "https://api.deepseek.com/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": "deepseek-chat",
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": "你是一位专业的幼儿教育AI助手，请用温暖、专业的语言回答用户问题。"
-                        },
-                        {
-                            "role": "user",
-                            "content": prompt
-                        }
-                    ],
-                    "temperature": 0.7,
-                    "max_tokens": 800
-                }
-            )
+    # 配置代理（如果环境变量中有设置）
+    proxies = None
+    http_proxy = os.getenv("HTTP_PROXY") or os.getenv("http_proxy")
+    https_proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
 
-            if response.status_code == 200:
-                result = response.json()
-                return {
-                    "content": result["choices"][0]["message"]["content"],
-                    "confidence": 0.9
-                }
-            else:
-                logger.error(f"DeepSeek API错误: {response.status_code}")
-                raise Exception("API调用失败")
+    if http_proxy or https_proxy:
+        proxies = {
+            "http://": http_proxy,
+            "https://": https_proxy
+        }
+        logger.info(f"使用代理: {proxies}")
 
-    except Exception as e:
-        logger.error(f"调用DeepSeek失败: {e}")
-        raise
+    # 重试配置
+    max_retries = 3
+    retry_delay = 1  # 秒
+
+    for attempt in range(max_retries):
+        try:
+            # 配置客户端
+            client_config = {
+                "timeout": 60.0,
+                "follow_redirects": True
+            }
+
+            # 如果有代理，添加到配置
+            if proxies:
+                client_config["proxies"] = proxies
+
+            async with httpx.AsyncClient(**client_config) as client:
+                response = await client.post(
+                    "https://api.deepseek.com/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json"
+                    },
+                    json={
+                        "model": model,
+                        "messages": [
+                            {
+                                "role": "system",
+                                "content": "你是一位专业的幼儿教育AI助手，请用温暖、专业的语言回答用户问题。"
+                            },
+                            {
+                                "role": "user",
+                                "content": prompt
+                            }
+                        ],
+                        "temperature": 0.7,
+                        "max_tokens": 800
+                    }
+                )
+
+                if response.status_code == 200:
+                    result = response.json()
+                    return {
+                        "content": result["choices"][0]["message"]["content"],
+                        "confidence": 0.95 if use_reasoning else 0.85,
+                        "model_used": model
+                    }
+                elif response.status_code == 429:
+                    # 速率限制，等待后重试
+                    logger.warning(f"速率限制，等待 {retry_delay} 秒后重试...")
+                    import asyncio
+                    await asyncio.sleep(retry_delay)
+                    retry_delay *= 2  # 指数退避
+                    continue
+                else:
+                    logger.error(f"DeepSeek API错误: {response.status_code} - {response.text}")
+                    if attempt < max_retries - 1:
+                        continue
+                    raise Exception(f"API调用失败: {response.status_code}")
+
+        except httpx.ConnectError as e:
+            logger.error(f"连接错误 (尝试 {attempt + 1}/{max_retries}): {e}")
+            if attempt < max_retries - 1:
+                import asyncio
+                await asyncio.sleep(retry_delay)
+                retry_delay *= 2
+                continue
+            raise Exception(f"无法连接到DeepSeek API，请检查网络连接或代理设置")
+
+        except httpx.TimeoutException as e:
+            logger.error(f"超时错误 (尝试 {attempt + 1}/{max_retries}): {e}")
+            if attempt < max_retries - 1:
+                import asyncio
+                await asyncio.sleep(retry_delay)
+                continue
+            raise Exception(f"DeepSeek API请求超时")
+
+        except Exception as e:
+            logger.error(f"调用DeepSeek失败 (尝试 {attempt + 1}/{max_retries}): {e}")
+            if attempt < max_retries - 1:
+                import asyncio
+                await asyncio.sleep(retry_delay)
+                continue
+            raise
+
+    # 如果所有重试都失败，抛出异常
+    raise Exception("DeepSeek API调用失败，已达到最大重试次数")
 
 
 def generate_fallback_response(message: str) -> str:
@@ -468,3 +555,245 @@ async def get_quick_questions(
         "status": "success",
         "questions": all_questions[:6]  # 返回6个问题
     }
+
+
+# ==================== 流式输出功能 ====================
+
+async def call_deepseek_stream(prompt: str, user_message: str = "") -> AsyncGenerator[str, None]:
+    """
+    流式调用DeepSeek API
+
+    Args:
+        prompt: 增强的提示词
+        user_message: 用户原始消息
+
+    Yields:
+        流式返回的文本片段
+    """
+    import httpx
+    import os
+
+    # 智能选择模型
+    complex_keywords = ["为什么", "怎么办", "如何解决", "深入分析", "详细说明", "比较", "评估"]
+
+    use_reasoning = False
+    if user_message:
+        if any(keyword in user_message for keyword in complex_keywords):
+            use_reasoning = True
+            logger.info("⚡ 检测到复杂问题 -> 使用深度推理模型 (R1)")
+        elif len(user_message) > 100:
+            use_reasoning = True
+            logger.info("📝 检测到长问题 -> 使用深度推理模型 (R1)")
+        else:
+            logger.info("🚀 简单问题 -> 使用快速模型 (V3)")
+
+    model = deepseek_service.MODEL_REASONING if use_reasoning else deepseek_service.MODEL_FAST
+    api_key = deepseek_service._get_next_api_key()
+
+    # 配置代理
+    proxies = None
+    http_proxy = os.getenv("HTTP_PROXY") or os.getenv("http_proxy")
+    https_proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
+
+    if http_proxy or https_proxy:
+        proxies = {
+            "http://": http_proxy,
+            "https://": https_proxy
+        }
+
+    # 配置客户端
+    client_config = {
+        "timeout": 60.0,
+        "follow_redirects": True
+    }
+    if proxies:
+        client_config["proxies"] = proxies
+
+    try:
+        async with httpx.AsyncClient(**client_config) as client:
+            async with client.stream(
+                "POST",
+                "https://api.deepseek.com/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "model": model,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": "你是一位专业的幼儿教育AI助手，请用温暖、专业的语言回答用户问题。"
+                        },
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
+                    "temperature": 0.7,
+                    "max_tokens": 800,
+                    "stream": True  # 启用流式输出
+                }
+            ) as response:
+                if response.status_code == 200:
+                    async for line in response.aiter_lines():
+                        if line.startswith("data: "):
+                            data_str = line[6:]  # 移除 "data: " 前缀
+
+                            if data_str == "[DONE]":
+                                break
+
+                            try:
+                                data = json.loads(data_str)
+                                delta = data.get("choices", [{}])[0].get("delta", {})
+                                content = delta.get("content", "")
+
+                                if content:
+                                    yield content
+                            except json.JSONDecodeError:
+                                continue
+                else:
+                    error_msg = f"API错误: {response.status_code}"
+                    logger.error(error_msg)
+                    yield f"\n\n抱歉，AI服务暂时不可用。({error_msg})"
+
+    except Exception as e:
+        logger.error(f"流式调用DeepSeek失败: {e}")
+        yield f"\n\n抱歉，连接AI服务时出现问题。"
+
+
+@router.post("/stream", summary="流式聊天（推荐）")
+async def stream_chat(
+    message: str = Body(..., embed=True),
+    session_id: Optional[str] = Body(None, embed=True),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    流式发送消息并获取AI回复
+    使用SSE（Server-Sent Events）实现流式输出，避免前端长时间等待
+
+    Args:
+        message: 用户消息
+        session_id: 会话ID（可选）
+
+    Returns:
+        StreamingResponse: SSE流式响应
+    """
+
+    async def generate_stream() -> AsyncGenerator[str, None]:
+        """生成SSE事件流"""
+        try:
+            # 获取或创建会话
+            user_id = current_user.id
+            session_key = f"{user_id}_{session_id}" if session_id else user_id
+
+            if session_key not in chat_sessions:
+                chat_sessions[session_key] = ChatSession(user_id)
+
+            session = chat_sessions[session_key]
+            session.add_message("user", message)
+
+            # 1. 发送开始事件
+            yield f"data: {json.dumps({'type': 'start', 'message': '正在思考...'}, ensure_ascii=False)}\n\n"
+            await asyncio.sleep(0.1)
+
+            # 2. RAG搜索
+            rag_results = []
+            if rag_service:
+                try:
+                    rag_results = rag_service.search(message, k=3)
+                    logger.info(f"RAG搜索返回 {len(rag_results)} 条结果")
+
+                    # 发送RAG结果事件
+                    yield f"data: {json.dumps({'type': 'rag', 'count': len(rag_results)}, ensure_ascii=False)}\n\n"
+                except Exception as e:
+                    logger.error(f"RAG搜索失败: {e}")
+
+            # 3. 知识图谱查询
+            kg_info = ""
+            if kg:
+                try:
+                    age_months = None
+                    for age in range(24, 73):
+                        if f"{age//12}岁" in message or f"{age}个月" in message:
+                            age_months = age
+                            break
+
+                    if age_months:
+                        standards = kg.get_assessment_standards(age_months)
+                        if standards:
+                            kg_info = f"相关发展标准：{json.dumps(standards[:2], ensure_ascii=False)}"
+                except Exception as e:
+                    logger.error(f"知识图谱查询失败: {e}")
+
+            # 4. 构建增强的提示词
+            enhanced_prompt = await build_enhanced_prompt(
+                message=message,
+                rag_results=rag_results,
+                kg_info=kg_info,
+                context=session.get_context()
+            )
+
+            # 5. 发送内容开始事件
+            yield f"data: {json.dumps({'type': 'content_start'}, ensure_ascii=False)}\n\n"
+
+            # 6. 流式生成AI回复
+            full_response = ""
+            chunk_counter = 0
+            async for chunk in call_deepseek_stream(enhanced_prompt, message):
+                full_response += chunk
+
+                # 将chunk拆分成更小的片段（每次发送1个字符），模拟打字机效果
+                for char in chunk:
+                    chunk_counter += 1
+
+                    # 发送内容片段
+                    event_data = json.dumps({'type': 'content', 'text': char}, ensure_ascii=False)
+                    yield f"data: {event_data}\n\n"
+
+                    # 记录日志
+                    if chunk_counter % 50 == 0:
+                        logger.info(f"已发送 {chunk_counter} 个字符")
+
+                    # 快速延迟，让浏览器有时间处理
+                    await asyncio.sleep(0.01)  # 10ms = 约100字符/秒
+
+            # 7. 保存完整回复到会话
+            session.add_message("assistant", full_response)
+
+            # 8. 生成建议
+            suggestions = generate_suggestions(message, full_response)
+
+            # 9. 发送完成事件
+            completion_data = {
+                "type": "done",
+                "suggestions": suggestions,
+                "sources": [
+                    {
+                        "title": r.get("title", "政策文档"),
+                        "content": r.get("content", "")[:200] + "...",
+                        "relevance": r.get("relevance", 0.5)
+                    }
+                    for r in rag_results[:2]
+                ] if rag_results else []
+            }
+            yield f"data: {json.dumps(completion_data, ensure_ascii=False)}\n\n"
+
+        except Exception as e:
+            logger.error(f"流式处理失败: {e}")
+            # 发送错误事件
+            error_data = {
+                "type": "error",
+                "message": generate_fallback_response(message)
+            }
+            yield f"data: {json.dumps(error_data, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        generate_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"  # 禁用nginx缓冲
+        }
+    )

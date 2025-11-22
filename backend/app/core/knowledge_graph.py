@@ -55,8 +55,20 @@ class PolicyReference:
 class KnowledgeGraph:
     """政策知识图谱类"""
 
-    def __init__(self, data_dir: str = "data/knowledge_graph"):
+    def __init__(self, data_dir: str = "data/knowledge_graph", auto_load: bool = True):
         self.data_dir = Path(data_dir)
+        self.schema = {}
+        self.assessment_items = []
+        self.dq_levels = []
+        self.domains = []
+        self.scoring_rules = []
+
+        # 默认自动加载数据
+        if auto_load:
+            self.load_from_files()
+
+    def load_from_files(self):
+        """从文件加载知识图谱数据"""
         self.schema = self._load_schema()
         self.assessment_items = self._load_assessment_items()
         self.dq_levels = self.schema.get("dq_levels", [])
@@ -186,6 +198,30 @@ class KnowledgeGraph:
     def get_reportable_items(self) -> List[AssessmentItem]:
         """获取所有可通过询问家长完成的测查项目（标注R的项目）"""
         return [item for item in self.assessment_items if item.is_reportable]
+
+    def get_assessment_standards(self, age_month: int) -> List[Dict]:
+        """获取指定月龄的评估标准
+
+        Args:
+            age_month: 月龄
+
+        Returns:
+            评估标准列表，包含各能区的测查项目
+        """
+        items = self.get_items_by_age(age_month)
+
+        # 按能区分组
+        standards = []
+        for item in items:
+            standards.append({
+                "domain": item.domain,
+                "description": item.description,
+                "pass_criteria": item.pass_criteria,
+                "operation_method": item.operation_method,
+                "requires_attention": item.requires_attention
+            })
+
+        return standards
 
     def build_graph_structure(self) -> Dict:
         """构建完整的图结构，用于可视化

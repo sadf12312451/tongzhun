@@ -164,6 +164,14 @@ try:
 except Exception as e:
     logger.error(f"观察记录路由注册失败: {e}")
 
+# 健康记录路由
+try:
+    from app.api import health_records
+    app.include_router(health_records.router, tags=["健康记录"])
+    logger.info("健康记录路由注册成功")
+except Exception as e:
+    logger.error(f"健康记录路由注册失败: {e}")
+
 # 知识图谱路由
 try:
     from app.api import knowledge_graph
@@ -217,6 +225,7 @@ async def root():
             "班级管理": "/api/classes",
             "评估管理": "/api/assessments",
             "报告生成": "/api/reports",
+            "健康记录": "/api/health-records",
             "AI分析": "/api/v1/analysis",
             "政策检索": "/api/v1/search"
         },

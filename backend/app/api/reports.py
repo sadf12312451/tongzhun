@@ -17,7 +17,7 @@ import threading
 from app.db.database import get_session
 from app.models import (
     Report, ReportCreate, ReportRead, ReportUpdate,
-    Assessment, User, Child,
+    Assessment, User, Child, ChildHealthRecord,
     ReportType, ReportFormat, ReportStatus
 )
 from app.core.security import get_current_user
@@ -201,6 +201,19 @@ async def generate_report_content(
     """
     child = session.get(Child, assessment.child_id)
 
+    # 查询最新健康记录
+    from sqlmodel import col
+    health_record = None
+    try:
+        health_statement = select(ChildHealthRecord).where(
+            ChildHealthRecord.child_id == assessment.child_id
+        ).order_by(col(ChildHealthRecord.record_date).desc()).limit(1)
+        health_records = session.exec(health_statement).all()
+        if health_records:
+            health_record = health_records[0]
+    except Exception as e:
+        logger.warning(f"查询健康记录失败: {e}")
+
     # 基础信息
     content = {
         "child_info": {
@@ -223,6 +236,24 @@ async def generate_report_content(
             "overall": assessment.overall_score
         }
     }
+
+    # 添加健康档案数据
+    if health_record:
+        content["health_record"] = {
+            "height": health_record.height,
+            "weight": health_record.weight,
+            "bmi": health_record.bmi,
+            "head_circumference": health_record.head_circumference,
+            "vision_left": health_record.vision_left,
+            "vision_right": health_record.vision_right,
+            "hearing_left": health_record.hearing_left,
+            "hearing_right": health_record.hearing_right,
+            "blood_type": health_record.blood_type,
+            "allergies": health_record.allergies,
+            "record_date": health_record.record_date.isoformat() if health_record.record_date else None
+        }
+    else:
+        content["health_record"] = None
 
     # 添加AI分析结果
     if assessment.prediction_result:
@@ -878,6 +909,32 @@ def convert_to_markdown(report: Report) -> str:
         md += f"| 年龄 | {child.get('age', '')} |\n"
         md += f"| 班级 | {child.get('class', '')} |\n\n"
 
+    # 1.5 健康档案
+    if "health_record" in content and content["health_record"]:
+        hr = content["health_record"]
+        md += "## 🏥 健康档案\n\n"
+        md += "| 项目 | 数值 |\n"
+        md += "|------|------|\n"
+        if hr.get('height'):
+            md += f"| 身高 | {hr.get('height')} cm |\n"
+        if hr.get('weight'):
+            md += f"| 体重 | {hr.get('weight')} kg |\n"
+        if hr.get('bmi'):
+            md += f"| BMI | {hr.get('bmi')} |\n"
+        if hr.get('head_circumference'):
+            md += f"| 头围 | {hr.get('head_circumference')} cm |\n"
+        if hr.get('vision_left') or hr.get('vision_right'):
+            md += f"| 视力 | 左眼: {hr.get('vision_left', '--')} / 右眼: {hr.get('vision_right', '--')} |\n"
+        if hr.get('hearing_left') or hr.get('hearing_right'):
+            md += f"| 听力 | 左耳: {hr.get('hearing_left', '--')} / 右耳: {hr.get('hearing_right', '--')} |\n"
+        if hr.get('blood_type'):
+            md += f"| 血型 | {hr.get('blood_type')}型 |\n"
+        if hr.get('allergies'):
+            md += f"| 过敏史 | {hr.get('allergies')} |\n"
+        if hr.get('record_date'):
+            md += f"| 记录日期 | {hr.get('record_date')} |\n"
+        md += "\n"
+
     # 2. 评估得分
     if "assessment_scores" in content:
         scores = content["assessment_scores"]
@@ -1032,6 +1089,35 @@ def convert_to_html(report: Report) -> str:
         <li>性别: {child.get('gender', '')}</li>
         <li>月龄: {child.get('age_months', '')}个月</li>
     </ul>
+"""
+
+    # 添加健康档案数据
+    if "health_record" in content and content["health_record"]:
+        hr = content["health_record"]
+        html += f"""
+    <h2>健康档案</h2>
+    <table>
+        <tr><th>项目</th><th>数值</th></tr>
+"""
+        if hr.get('height'):
+            html += f"        <tr><td>身高</td><td>{hr.get('height')} cm</td></tr>\n"
+        if hr.get('weight'):
+            html += f"        <tr><td>体重</td><td>{hr.get('weight')} kg</td></tr>\n"
+        if hr.get('bmi'):
+            html += f"        <tr><td>BMI</td><td>{hr.get('bmi')}</td></tr>\n"
+        if hr.get('head_circumference'):
+            html += f"        <tr><td>头围</td><td>{hr.get('head_circumference')} cm</td></tr>\n"
+        if hr.get('vision_left') or hr.get('vision_right'):
+            html += f"        <tr><td>视力</td><td>左眼: {hr.get('vision_left', '--')} / 右眼: {hr.get('vision_right', '--')}</td></tr>\n"
+        if hr.get('hearing_left') or hr.get('hearing_right'):
+            html += f"        <tr><td>听力</td><td>左耳: {hr.get('hearing_left', '--')} / 右耳: {hr.get('hearing_right', '--')}</td></tr>\n"
+        if hr.get('blood_type'):
+            html += f"        <tr><td>血型</td><td>{hr.get('blood_type')}型</td></tr>\n"
+        if hr.get('allergies'):
+            html += f"        <tr><td>过敏史</td><td>{hr.get('allergies')}</td></tr>\n"
+        if hr.get('record_date'):
+            html += f"        <tr><td>记录日期</td><td>{hr.get('record_date')}</td></tr>\n"
+        html += """    </table>
 """
 
     if "scores" in content:

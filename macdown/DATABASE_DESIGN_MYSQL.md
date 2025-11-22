@@ -224,7 +224,7 @@ CREATE TABLE `notifications` (
 
 ---
 
-## Phase 2: 扩展表（15张）- P1优先级
+## Phase 2: 扩展表（13张）- P1优先级
 
 ### 8. user_settings（用户设置表）
 
@@ -398,45 +398,7 @@ CREATE TABLE `record_media` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='观察记录媒体文件表，存储照片、视频等附件信息';
 ```
 
-### 15. record_comments（观察记录评论表）
-
-```sql
-CREATE TABLE `record_comments` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '评论ID，自增主键',
-  `record_id` INT UNSIGNED NOT NULL COMMENT '观察记录ID，关联observation_records表',
-  `user_id` VARCHAR(50) NOT NULL COMMENT '评论用户ID，关联users表',
-  `content` TEXT NOT NULL COMMENT '评论内容',
-  `parent_comment_id` INT UNSIGNED DEFAULT NULL COMMENT '父评论ID，用于回复评论',
-  `is_deleted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否已删除：1-已删除, 0-正常',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
-  PRIMARY KEY (`id`),
-  KEY `idx_record_id` (`record_id`),
-  KEY `idx_user_id` (`user_id`),
-  KEY `idx_parent_comment_id` (`parent_comment_id`),
-  KEY `idx_created_at` (`created_at`),
-  CONSTRAINT `fk_record_comments_record` FOREIGN KEY (`record_id`) REFERENCES `observation_records` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_record_comments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_record_comments_parent` FOREIGN KEY (`parent_comment_id`) REFERENCES `record_comments` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='观察记录评论表，教师和家长可对记录进行评论互动';
-```
-
-### 16. record_likes（观察记录点赞表）
-
-```sql
-CREATE TABLE `record_likes` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '点赞ID，自增主键',
-  `record_id` INT UNSIGNED NOT NULL COMMENT '观察记录ID，关联observation_records表',
-  `user_id` VARCHAR(50) NOT NULL COMMENT '点赞用户ID，关联users表',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '点赞时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_record_user` (`record_id`, `user_id`) COMMENT '同一用户对同一记录只能点赞一次',
-  KEY `idx_user_id` (`user_id`),
-  CONSTRAINT `fk_record_likes_record` FOREIGN KEY (`record_id`) REFERENCES `observation_records` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_record_likes_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='观察记录点赞表，记录用户对观察记录的点赞行为';
-```
-
-### 17. report_shares（报告分享记录表）
+### 15. report_shares（报告分享记录表）
 
 ```sql
 CREATE TABLE `report_shares` (

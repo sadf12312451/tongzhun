@@ -125,6 +125,18 @@
           </div>
         </div>
 
+        <!-- 健康数据展示 -->
+        <div v-if="child.latest_health_summary" class="health-info">
+          <div class="health-data-row">
+            <span class="health-label">身高:</span>
+            <span class="health-value">{{ child.latest_health_summary.height || '--' }}cm</span>
+            <span class="health-label">体重:</span>
+            <span class="health-value">{{ child.latest_health_summary.weight || '--' }}kg</span>
+            <span class="health-label">BMI:</span>
+            <span class="health-value">{{ child.latest_health_summary.bmi || '--' }}</span>
+          </div>
+        </div>
+
         <div class="child-stats">
           <div class="progress-item">
             <span class="progress-label">健康</span>
@@ -185,9 +197,17 @@
       :visible="showChildDetail"
       :child-id="selectedChildId"
       @close="showChildDetail = false"
-      @edit="handleEdit"
+      @edit="handleEditChild"
       @assess="quickAssess"
       @report="generateReport"
+    />
+
+    <!-- 编辑儿童弹窗 -->
+    <EditChildModal
+      :visible="showEditChild"
+      :child-id="editChildId"
+      @close="showEditChild = false"
+      @success="handleEditSuccess"
     />
 
     <!-- 批量导入弹窗 -->
@@ -236,6 +256,7 @@ import {
 } from '@/utils/childrenAdapter'
 import AddChildModal from './AddChildModal.vue'
 import ChildDetailModal from './ChildDetailModal.vue'
+import EditChildModal from './EditChildModal.vue'
 import BatchImportModal from '../BatchImportModal.vue'
 import ClassManagementModal from '../ClassManagementModal.vue'
 import ConfirmDialog from '../ConfirmDialog.vue'
@@ -264,9 +285,11 @@ const searchQuery = ref('')
 const currentFilter = ref('all')
 const showAddChild = ref(false)
 const showChildDetail = ref(false)
+const showEditChild = ref(false)
 const showBatchImport = ref(false)
 const showClassManagement = ref(false)
 const selectedChildId = ref(null)
+const editChildId = ref(null)
 const children = ref([])
 const hasMore = ref(true)
 const loading = ref(false)
@@ -446,15 +469,28 @@ const quickAssess = async (child) => {
   }
 
   try {
-    // 创建评估记录
-    const response = await assessmentAPI.createAssessment({
+    // 准备评估数据，包含健康参数
+    const assessmentData = {
       child_id: child.id,
       assessment_type: 'monthly', // 月度评估
       assessment_date: new Date().toISOString().split('T')[0],
-      notes: `快速评估 - ${child.name}`
-    })
+      notes: `快速评估 - ${child.name}`,
+      // 传入健康参数
+      health_data: child.latest_health_summary || null
+    }
+
+    // 创建评估记录
+    const response = await assessmentAPI.createAssessment(assessmentData)
 
     console.log('✅ 创建评估成功:', response.data)
+
+    // 如果有健康数据，存储到 sessionStorage 供评估页面使用
+    if (child.latest_health_summary) {
+      sessionStorage.setItem('healthData', JSON.stringify({
+        child_id: child.id,
+        ...child.latest_health_summary
+      }))
+    }
 
     // 跳转到评估页面
     router.push(`/assessment/${response.data.id}`)
@@ -485,14 +521,29 @@ const generateReport = async (child, assessmentData = null) => {
   }
 
   try {
-    // 生成报告
-    const response = await reportsAPI.createReport({
+    // 准备报告生成数据，包含健康参数
+    const reportData = {
       assessment_id: assessmentId,
       report_type: 'intelligent',
-      format: 'html'
-    })
+      format: 'html',
+      // 传入健康参数用于报告生成
+      health_data: child.latest_health_summary || null
+    }
+
+    // 生成报告
+    const response = await reportsAPI.createReport(reportData)
 
     console.log('✅ 生成报告成功:', response.data)
+
+    // 如果有健康数据，也存储供报告查看使用
+    if (child.latest_health_summary) {
+      sessionStorage.setItem('reportHealthData', JSON.stringify({
+        child_id: child.id,
+        report_id: response.data.id,
+        ...child.latest_health_summary
+      }))
+    }
+
     alert(`报告生成成功！报告ID: ${response.data.id}`)
 
     // 不跳转，保持在当前页面
@@ -686,11 +737,19 @@ const cancelDelete = () => {
 // 编辑幼儿档案
 const handleEditChild = (child) => {
   console.log('编辑儿童:', child.name)
-  // 可以打开编辑弹窗或跳转到编辑页面
-  selectedChildId.value = child.id
-  showChildDetail.value = true
-  // TODO: 在详情弹窗中添加编辑模式
-  alert('编辑功能即将完善，目前可以在详情弹窗中查看信息')
+  editChildId.value = child.id
+  showEditChild.value = true
+  // 如果是从详情弹窗打开，关闭详情弹窗
+  showChildDetail.value = false
+}
+
+// 编辑成功回调
+const handleEditSuccess = (updatedChild) => {
+  console.log('编辑成功:', updatedChild)
+  // 重新加载数据
+  page.value = 0
+  loadChildren()
+  loadStats()
 }
 
 // 导出幼儿数据
@@ -975,6 +1034,23 @@ onUnmounted(() => {
 
 .meta-item {
   @apply flex items-center space-x-1;
+}
+
+/* 健康数据样式 */
+.health-info {
+  @apply mb-3 p-2 bg-blue-50 rounded-lg;
+}
+
+.health-data-row {
+  @apply flex items-center space-x-3 text-xs sm:text-sm;
+}
+
+.health-label {
+  @apply text-gray-600 font-medium;
+}
+
+.health-value {
+  @apply text-gray-900 font-semibold;
 }
 
 /* 进度条 */

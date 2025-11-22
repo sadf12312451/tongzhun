@@ -81,6 +81,20 @@ from app.models.notification import (
     NotificationPriority
 )
 
+# 健康记录模型
+from app.models.health_record import (
+    ChildHealthRecord,
+    HealthRecordBase,
+    HealthRecordCreate,
+    HealthRecordRead,
+    HealthRecordUpdate,
+    HealthStatistics,
+    GrowthChart,
+    VisionStatus,
+    HearingStatus,
+    BloodType
+)
+
 __all__ = [
     # User
     "User", "UserBase", "UserCreate", "UserRead", "UserLogin",
@@ -107,5 +121,10 @@ __all__ = [
     # Notification
     "Notification", "NotificationBase", "NotificationCreate",
     "NotificationRead", "NotificationUpdate", "NotificationBatch",
-    "NotificationType", "NotificationPriority"
+    "NotificationType", "NotificationPriority",
+
+    # HealthRecord
+    "ChildHealthRecord", "HealthRecordBase", "HealthRecordCreate",
+    "HealthRecordRead", "HealthRecordUpdate", "HealthStatistics",
+    "GrowthChart", "VisionStatus", "HearingStatus", "BloodType"
 ]

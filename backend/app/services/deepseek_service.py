@@ -12,7 +12,11 @@ import random
 logger = logging.getLogger(__name__)
 
 class DeepSeekService:
-    """DeepSeek API服务"""
+    """DeepSeek API服务 - 支持智能模型切换"""
+
+    # 模型配置
+    MODEL_FAST = "deepseek-chat"  # V3 快速模型
+    MODEL_REASONING = "deepseek-reasoner"  # R1 推理模型
 
     def __init__(self):
         # 硬编码的API密钥池
@@ -29,9 +33,13 @@ class DeepSeekService:
 
         # API配置
         self.api_base = "https://api.deepseek.com/v1"
-        self.model = "deepseek-chat"
+
+        # 智能切换阈值配置
+        self.anomaly_score_threshold = 2.5  # 低于此分数认为异常
+        self.deep_analysis_record_count = 5  # 超过此记录数使用深度分析
 
         logger.info(f"DeepSeek服务初始化成功，配置了 {len(self.api_keys)} 个API密钥")
+        logger.info(f"智能切换模式：快速={self.MODEL_FAST}, 深度={self.MODEL_REASONING}")
 
     def _get_next_api_key(self) -> str:
         """获取下一个API密钥（轮询）"""
@@ -39,12 +47,57 @@ class DeepSeekService:
         self.current_key_index = (self.current_key_index + 1) % len(self.api_keys)
         return key
 
+    def _select_model(
+        self,
+        analysis_type: str = "single",
+        content: str = "",
+        records_count: int = 0,
+        force_reasoning: bool = False
+    ) -> str:
+        """
+        智能选择模型
+
+        Args:
+            analysis_type: 分析类型 ("single" | "overall" | "report")
+            content: 分析内容
+            records_count: 记录数量
+            force_reasoning: 强制使用推理模型
+
+        Returns:
+            选择的模型名称
+        """
+        # 强制使用推理模型
+        if force_reasoning:
+            logger.info("🧠 强制使用深度推理模型 (R1)")
+            return self.MODEL_REASONING
+
+        # 生成报告 - 使用深度模型
+        if analysis_type == "report":
+            logger.info("📊 报告生成场景 -> 使用深度推理模型 (R1)")
+            return self.MODEL_REASONING
+
+        # 整体评估且记录数较多 - 使用深度模型
+        if analysis_type == "overall" and records_count >= self.deep_analysis_record_count:
+            logger.info(f"📚 整体评估({records_count}条记录) -> 使用深度推理模型 (R1)")
+            return self.MODEL_REASONING
+
+        # 检测异常关键词 - 使用深度模型
+        anomaly_keywords = ["困难", "异常", "延迟", "障碍", "不能", "拒绝", "退步"]
+        if any(keyword in content for keyword in anomaly_keywords):
+            logger.info("⚠️  检测到异常关键词 -> 使用深度推理模型 (R1)")
+            return self.MODEL_REASONING
+
+        # 默认使用快速模型
+        logger.info("⚡ 日常评估场景 -> 使用快速模型 (V3)")
+        return self.MODEL_FAST
+
     async def analyze_dimension(
         self,
         dimension: str,
         content: str,
         age_months: int,
-        child_name: str = "幼儿"
+        child_name: str = "幼儿",
+        force_reasoning: bool = False
     ) -> Dict[str, Any]:
         """
         使用DeepSeek分析单个维度的观察记录
@@ -54,16 +107,24 @@ class DeepSeekService:
             content: 观察内容
             age_months: 月龄
             child_name: 幼儿姓名
+            force_reasoning: 强制使用推理模型
 
         Returns:
             包含建议分数和理由的字典
         """
+        # 智能选择模型
+        model = self._select_model(
+            analysis_type="single",
+            content=content,
+            force_reasoning=force_reasoning
+        )
+
         # 构建提示词
         prompt = self._build_dimension_prompt(dimension, content, age_months, child_name)
 
         # 获取下一个API密钥
         api_key = self._get_next_api_key()
-        logger.info(f"使用API密钥索引 {self.current_key_index - 1}")
+        logger.info(f"使用API密钥索引 {self.current_key_index - 1}，模型: {model}")
 
         try:
             # 调用DeepSeek API
@@ -75,7 +136,7 @@ class DeepSeekService:
                         "Content-Type": "application/json"
                     },
                     json={
-                        "model": self.model,
+                        "model": model,
                         "messages": [
                             {"role": "system", "content": "你是一位专业的幼儿教育评估专家，熟悉《3-6岁儿童学习与发展指南》和WS/T 580-2017标准。请根据观察记录给出专业的评估建议。"},
                             {"role": "user", "content": prompt}
@@ -90,7 +151,9 @@ class DeepSeekService:
                     ai_response = result["choices"][0]["message"]["content"]
 
                     # 解析AI响应
-                    return self._parse_ai_response(ai_response, dimension)
+                    parsed_result = self._parse_ai_response(ai_response, dimension)
+                    parsed_result["model_used"] = model  # 记录使用的模型
+                    return parsed_result
                 else:
                     logger.error(f"DeepSeek API错误: {response.status_code} - {response.text}")
                     # 尝试下一个密钥
@@ -106,7 +169,8 @@ class DeepSeekService:
         self,
         records: list,
         age_months: int,
-        child_name: str = "幼儿"
+        child_name: str = "幼儿",
+        force_reasoning: bool = False
     ) -> Dict[str, Any]:
         """
         基于日常记录进行整体分析
@@ -115,6 +179,7 @@ class DeepSeekService:
             records: 观察记录列表
             age_months: 月龄
             child_name: 幼儿姓名
+            force_reasoning: 强制使用推理模型
 
         Returns:
             包含各维度评分和分析摘要的字典
@@ -123,12 +188,20 @@ class DeepSeekService:
         if not records:
             return self._simple_overall_analysis(records, age_months)
 
+        # 智能选择模型
+        model = self._select_model(
+            analysis_type="overall",
+            content="",
+            records_count=len(records),
+            force_reasoning=force_reasoning
+        )
+
         # 构建整体分析提示词
         prompt = self._build_overall_prompt(records, age_months, child_name)
 
         # 获取下一个API密钥
         api_key = self._get_next_api_key()
-        logger.info(f"使用API密钥索引 {self.current_key_index - 1} 进行整体分析")
+        logger.info(f"使用API密钥索引 {self.current_key_index - 1} 进行整体分析，模型: {model}")
 
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
@@ -139,7 +212,7 @@ class DeepSeekService:
                         "Content-Type": "application/json"
                     },
                     json={
-                        "model": self.model,
+                        "model": model,
                         "messages": [
                             {"role": "system", "content": "你是一位专业的幼儿教育评估专家。请基于提供的日常观察记录，评估幼儿在五大领域（健康、语言、社会、科学、艺术）的发展水平。"},
                             {"role": "user", "content": prompt}
@@ -154,7 +227,9 @@ class DeepSeekService:
                     ai_response = result["choices"][0]["message"]["content"]
 
                     # 解析整体分析响应
-                    return self._parse_overall_response(ai_response, len(records))
+                    parsed_result = self._parse_overall_response(ai_response, len(records))
+                    parsed_result["model_used"] = model  # 记录使用的模型
+                    return parsed_result
                 else:
                     logger.error(f"DeepSeek API错误: {response.status_code}")
                     if response.status_code == 429:  # Rate limit

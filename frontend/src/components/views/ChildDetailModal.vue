@@ -66,6 +66,46 @@
               </span>
             </div>
           </div>
+
+          <!-- 健康档案数据 -->
+          <div v-if="healthRecord" class="health-record-section">
+            <div class="health-record-title">体检数据</div>
+            <div class="health-record-grid">
+              <div class="health-record-item">
+                <span class="health-record-label">身高</span>
+                <span class="health-record-value">{{ healthRecord.height || '--' }} cm</span>
+              </div>
+              <div class="health-record-item">
+                <span class="health-record-label">体重</span>
+                <span class="health-record-value">{{ healthRecord.weight || '--' }} kg</span>
+              </div>
+              <div class="health-record-item">
+                <span class="health-record-label">BMI</span>
+                <span class="health-record-value">{{ healthRecord.bmi || '--' }}</span>
+              </div>
+              <div class="health-record-item" v-if="healthRecord.blood_type">
+                <span class="health-record-label">血型</span>
+                <span class="health-record-value">{{ healthRecord.blood_type }}型</span>
+              </div>
+              <div class="health-record-item" v-if="healthRecord.vision_left || healthRecord.vision_right">
+                <span class="health-record-label">视力</span>
+                <span class="health-record-value">
+                  左{{ healthRecord.vision_left || '--' }} / 右{{ healthRecord.vision_right || '--' }}
+                </span>
+              </div>
+              <div class="health-record-item" v-if="healthRecord.record_date">
+                <span class="health-record-label">记录日期</span>
+                <span class="health-record-value">{{ formatDate(healthRecord.record_date) }}</span>
+              </div>
+            </div>
+            <div v-if="healthRecord.allergies" class="health-record-allergies">
+              <span class="health-record-label">过敏史：</span>
+              <span class="health-record-value">{{ healthRecord.allergies }}</span>
+            </div>
+          </div>
+          <div v-else class="no-health-record">
+            <span class="text-gray-400 text-sm">暂无体检数据</span>
+          </div>
         </div>
 
         <!-- 最新评估数据 -->
@@ -191,6 +231,7 @@ import {
 } from 'lucide-vue-next'
 import { childrenAPI, assessmentAPI } from '@/api/children'
 import { reportsAPI } from '@/api/reports'
+import request from '@/utils/request'
 import { useRouter } from 'vue-router'
 
 // Props
@@ -214,6 +255,7 @@ const router = useRouter()
 // 状态
 const child = ref(null)
 const latestAssessment = ref(null)
+const healthRecord = ref(null)
 const assessmentCount = ref(0)
 const reportCount = ref(0)
 
@@ -248,6 +290,20 @@ const loadChildDetail = async () => {
       }
     } catch (error) {
       console.log('暂无评估记录')
+      latestAssessment.value = null
+    }
+
+    // 获取最新健康记录
+    try {
+      const healthResp = await request({
+        url: `/api/health-records/child/${props.childId}/latest`,
+        method: 'get'
+      })
+      healthRecord.value = healthResp.data
+      console.log('加载健康记录成功:', healthResp.data)
+    } catch (error) {
+      console.log('暂无健康记录')
+      healthRecord.value = null
     }
 
     // TODO: 获取统计数据（评估次数、报告数量等）
@@ -331,7 +387,6 @@ const handleClose = () => {
 
 const handleEdit = () => {
   emit('edit', child.value)
-  alert('编辑功能开发中...')
 }
 
 const handleAssess = () => {
@@ -503,6 +558,39 @@ const handleReport = async () => {
 
 .overall-value {
   @apply text-2xl font-bold text-purple-600;
+}
+
+/* 健康记录 */
+.health-record-section {
+  @apply mt-4 pt-3 border-t border-gray-200;
+}
+
+.health-record-title {
+  @apply text-xs font-semibold text-gray-600 mb-2;
+}
+
+.health-record-grid {
+  @apply grid grid-cols-2 md:grid-cols-3 gap-3;
+}
+
+.health-record-item {
+  @apply space-y-1;
+}
+
+.health-record-label {
+  @apply text-xs text-gray-500;
+}
+
+.health-record-value {
+  @apply text-sm font-medium text-gray-900;
+}
+
+.health-record-allergies {
+  @apply mt-3 pt-2 border-t border-gray-100 text-sm;
+}
+
+.no-health-record {
+  @apply mt-3 pt-3 border-t border-gray-200 text-center py-2;
 }
 
 /* 联系信息 */

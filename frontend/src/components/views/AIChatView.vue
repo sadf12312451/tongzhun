@@ -57,7 +57,11 @@
             </span>
             <span class="message-time">{{ message.time }}</span>
           </div>
-          <div class="message-text" :class="{ error: message.isError }" v-html="formatMessage(message.text)"></div>
+          <div class="message-text"
+               :class="{ error: message.isError }"
+               style="white-space: pre-wrap;"
+               :data-streaming="message.isStreaming ? 'true' : 'false'"
+               :data-message-index="index">{{ message.text }}</div>
 
           <!-- AI消息的额外功能 -->
           <div v-if="message.role === 'assistant'" class="message-actions">
@@ -94,8 +98,8 @@
         </div>
       </div>
 
-      <!-- 输入中提示 -->
-      <div v-if="isTyping" class="message assistant typing">
+      <!-- 输入中提示（仅在没有streaming消息时显示） -->
+      <div v-if="isTyping && !hasStreamingMessage" class="message assistant typing">
         <div class="message-avatar">
           <Brain class="w-5 h-5" />
         </div>
@@ -150,7 +154,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, computed } from 'vue'
+import { ref, onMounted, nextTick, computed, reactive } from 'vue'
 import {
   Brain, User, Send, Paperclip, Copy, ThumbsUp, RefreshCw,
   FileText, Zap, Shield, BookOpen, Loader,
@@ -167,6 +171,11 @@ const props = defineProps({
 
 // 用户信息
 const userName = computed(() => props.userRole === 'teacher' ? '王老师' : '李妈妈')
+
+// 检查是否有正在streaming的消息
+const hasStreamingMessage = computed(() => {
+  return messages.value.some(msg => msg.isStreaming === true)
+})
 
 // 聊天状态
 const messages = ref([])
@@ -257,93 +266,104 @@ const sendMessage = async () => {
   await nextTick()
   scrollToBottom()
 
-  // 显示输入中状态
+  // 显示初始的等待状态（只在创建消息框前显示）
   isTyping.value = true
   isLoading.value = true
 
-  // 添加一个提示，让用户知道可能需要等待
-  const startTime = Date.now()
-  let waitingTipTimer = setTimeout(() => {
-    if (isTyping.value) {
-      console.log('⏳ AI正在思考中，请耐心等待...')
-      // 可以在界面上显示额外的等待提示
-    }
-  }, 10000) // 10秒后显示等待提示
+  // 短暂延迟后创建消息框，避免闪烁
+  await new Promise(resolve => setTimeout(resolve, 100))
+
+  // 创建一个空的AI消息用于流式更新
+  const aiMessageIndex = messages.value.length // 记录消息索引
+  const aiMessage = reactive({
+    role: 'assistant',
+    text: '',
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    resources: [],
+    suggestions: [],
+    isStreaming: true
+  })
+  messages.value.push(aiMessage)
+
+  // 消息框已创建，隐藏"..."提示
+  isTyping.value = false
 
   try {
-    // 调用真实API（现在超时时间是120秒）
-    const response = await chatAPI.sendMessage(question, sessionId.value)
+    // 调用流式API
+    await chatAPI.sendMessageStream(question, sessionId.value, {
+      onStart: () => {
+        console.log('🚀 流式响应开始')
+      },
+      onContent: (chunk) => {
+        // 更新Vue的数据（保持数据同步）
+        aiMessage.text += chunk
 
-    // 清除等待提示定时器
-    clearTimeout(waitingTipTimer)
+        // 使用立即执行的方式更新DOM
+        // 不使用任何延迟，直接操作DOM
+        const streamingElement = document.querySelector('[data-streaming="true"]')
+        if (streamingElement) {
+          // 直接更新DOM，绕过Vue的批处理
+          streamingElement.textContent = aiMessage.text
+        }
 
-    const responseTime = Date.now() - startTime
-    console.log(`✅ AI响应成功，用时：${(responseTime / 1000).toFixed(1)}秒`)
+        // 每50个字符滚动一次，避免频繁操作
+        if (aiMessage.text.length % 50 === 0) {
+          scrollToBottom()
+        }
+      },
+      onDone: (data) => {
+        console.log('✅ 流式响应完成')
 
-    if (response.data?.status === 'success' || response.data?.status === 'partial') {
-      const aiMessage = {
-        role: 'assistant',
-        text: response.data.message,
-        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
-        resources: response.data.sources?.map((s, idx) => ({
-          id: idx + 1,
-          title: s.title,
-          content: s.content,
-          link: '#'
-        })) || [],
-        suggestions: response.data.suggestions || [],
-        confidence: response.data.confidence || 0.5,
-        responseTime: responseTime // 记录响应时间
+        isLoading.value = false
+        aiMessage.isStreaming = false
+
+        // 添加建议和资源
+        if (data.suggestions) {
+          aiMessage.suggestions = data.suggestions
+        }
+        if (data.sources) {
+          aiMessage.resources = data.sources.map((s, idx) => ({
+            id: idx + 1,
+            title: s.title,
+            content: s.content,
+            link: '#'
+          }))
+        }
+
+        nextTick(() => scrollToBottom())
+      },
+      onError: (error) => {
+        console.error('❌ 流式响应错误:', error)
+        isLoading.value = false
+        aiMessage.isStreaming = false
+
+        // 更新已存在的消息，而不是创建新消息
+        if (!aiMessage.text) {
+          aiMessage.text = error || '抱歉，我遇到了一些问题。请稍后再试。'
+          aiMessage.isError = true
+        }
       }
-
-      messages.value.push(aiMessage)
-
-      // 如果有建议的后续问题，可以更新快速问题区域
-      if (aiMessage.suggestions?.length > 0) {
-        // 可以在界面上显示建议的后续问题
-        console.log('建议的后续问题:', aiMessage.suggestions)
-      }
-    } else {
-      // 显示错误消息
-      messages.value.push({
-        role: 'assistant',
-        text: '抱歉，我遇到了一些问题。请稍后再试。',
-        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
-      })
-    }
+    })
   } catch (error) {
-    // 清除等待提示定时器
-    clearTimeout(waitingTipTimer)
-
     console.error('发送消息失败:', error)
+
+    isLoading.value = false
 
     // 根据错误类型显示不同的提示
     let errorMessage = '网络连接出现问题，请检查网络后重试。'
 
     if (error.message?.includes('超时')) {
-      errorMessage = `AI响应超时了（超过120秒）。这可能是因为：
-1. 您的问题比较复杂，需要更多时间分析
-2. 服务器负载较高
-3. 网络连接不稳定
-
-请稍后重试，或尝试将问题分解为更简单的部分。`
+      errorMessage = `AI响应超时。请稍后重试，或尝试将问题分解为更简单的部分。`
     } else if (error.response?.status === 500) {
       errorMessage = 'AI服务暂时不可用，请稍后再试。'
     } else if (error.response?.status === 429) {
       errorMessage = '请求过于频繁，请稍后再试。'
     }
 
-    // 显示友好的错误提示
-    messages.value.push({
-      role: 'assistant',
-      text: errorMessage,
-      time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
-      isError: true
-    })
-  } finally {
-    isTyping.value = false
-    isLoading.value = false
-    scrollToBottom()
+    // 更新已存在的aiMessage，而不是创建新消息（修复2个对话框问题）
+    aiMessage.text = errorMessage
+    aiMessage.isError = true
+    aiMessage.isStreaming = false
   }
 }
 

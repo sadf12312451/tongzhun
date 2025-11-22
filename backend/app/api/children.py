@@ -11,7 +11,8 @@ from app.db.database import get_session
 from app.models import (
     Child, ChildCreate, ChildRead, ChildUpdate,
     User, Class,
-    Gender, HealthStatus, DevelopmentStatus
+    Gender, HealthStatus, DevelopmentStatus,
+    ChildHealthRecord
 )
 from app.core.security import get_current_user
 
@@ -127,6 +128,24 @@ def get_children(
         child_dict = child.model_dump()
         child_dict["class_name"] = class_name
         child_dict["age_months"] = child.calculated_age_months or 0
+
+        # 查询最新健康记录（只获取关键信息）
+        health_statement = select(ChildHealthRecord).where(
+            ChildHealthRecord.child_id == child.id
+        ).order_by(col(ChildHealthRecord.record_date).desc()).limit(1)
+
+        latest_health_records = session.exec(health_statement).all()
+        if latest_health_records:
+            health_record = latest_health_records[0]
+            child_dict["latest_health_summary"] = {
+                "height": health_record.height,
+                "weight": health_record.weight,
+                "bmi": health_record.bmi,
+                "record_date": health_record.record_date.isoformat() if health_record.record_date else None
+            }
+        else:
+            child_dict["latest_health_summary"] = None
+
         children.append(child_dict)
 
     return {
@@ -137,14 +156,14 @@ def get_children(
     }
 
 
-@router.get("/{child_id}", response_model=ChildRead)
+@router.get("/{child_id}", response_model=dict)
 def get_child(
     child_id: int,
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
     """
-    获取单个幼儿详细信息
+    获取单个幼儿详细信息（包含最新健康记录）
 
     权限：所有已登录用户
     """
@@ -167,7 +186,33 @@ def get_child(
     child_read = ChildRead(**child_data)
     child_read.class_name = class_name
 
-    return child_read
+    # 查询最新的健康记录
+    health_statement = select(ChildHealthRecord).where(
+        ChildHealthRecord.child_id == child_id
+    ).order_by(col(ChildHealthRecord.record_date).desc()).limit(1)
+
+    latest_health_records = session.exec(health_statement).all()
+
+    # 构建包含健康数据的响应
+    response = child_read.model_dump()
+    if latest_health_records:
+        health_record = latest_health_records[0]
+        response["latest_health"] = {
+            "record_date": health_record.record_date.isoformat() if health_record.record_date else None,
+            "height": health_record.height,
+            "weight": health_record.weight,
+            "bmi": health_record.bmi,
+            "vision_left": health_record.vision_left,
+            "vision_right": health_record.vision_right,
+            "hearing_status": health_record.hearing_status,
+            "blood_type": health_record.blood_type,
+            "allergies": health_record.allergies,
+            "special_needs": health_record.special_needs
+        }
+    else:
+        response["latest_health"] = None
+
+    return response
 
 
 @router.put("/{child_id}", response_model=ChildRead)

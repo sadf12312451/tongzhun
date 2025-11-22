@@ -1,0 +1,47 @@
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'path'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    vue({
+      // 添加HMR配置，防止自动刷新
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => false
+        }
+      }
+    })
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+  server: {
+    port: 5173,
+    host: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+    hmr: {
+      overlay: true,
+    },
+    watch: {
+      // 忽略node_modules，减少文件监听
+      ignored: ['**/node_modules/**', '**/.git/**']
+    }
+  },
+  // 优化依赖预构建
+  optimizeDeps: {
+    exclude: [],
+    include: ['vue', 'vue-router']
+  },
+  // 禁用完整刷新
+  clearScreen: false
+})

@@ -92,16 +92,68 @@ class EmbeddingService(BaseVectorizer):
         """初始化嵌入模型"""
         # 延迟导入，避免不必要的依赖
         from langchain_community.embeddings import HuggingFaceEmbeddings
+        import os
 
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name=self.model_name,
-            cache_folder=self.cache_dir,
-            model_kwargs={"device": self.device},
-            encode_kwargs={
-                "normalize_embeddings": True,
-                "batch_size": self.batch_size
-            }
-        )
+        # 明确禁用代理（避免代理连接错误）
+        os.environ.pop('HTTP_PROXY', None)
+        os.environ.pop('HTTPS_PROXY', None)
+        os.environ.pop('http_proxy', None)
+        os.environ.pop('https_proxy', None)
+        os.environ.pop('ALL_PROXY', None)
+        os.environ.pop('all_proxy', None)
+        os.environ['NO_PROXY'] = '*'
+        os.environ['no_proxy'] = '*'
+
+        # 设置环境变量，使用本地缓存优先
+        if self.cache_dir:
+            os.environ['TRANSFORMERS_CACHE'] = self.cache_dir
+            os.environ['HF_HOME'] = self.cache_dir
+
+        # 尝试使用本地缓存，避免连接 HuggingFace
+        os.environ['HF_HUB_OFFLINE'] = '1'  # 强制离线模式
+
+        try:
+            self.embeddings = HuggingFaceEmbeddings(
+                model_name=self.model_name,
+                cache_folder=self.cache_dir,
+                model_kwargs={"device": self.device},
+                encode_kwargs={
+                    "normalize_embeddings": True,
+                    "batch_size": self.batch_size
+                }
+            )
+            print(f"✅ 离线模式成功加载模型: {self.model_name}")
+        except Exception as e:
+            # 如果离线模式失败，尝试在线下载
+            print(f"⚠️ 离线模式失败: {str(e)[:200]}")
+            print(f"📥 尝试在线下载模型 {self.model_name}...")
+
+            os.environ['HF_HUB_OFFLINE'] = '0'  # 允许在线下载
+
+            try:
+                self.embeddings = HuggingFaceEmbeddings(
+                    model_name=self.model_name,
+                    cache_folder=self.cache_dir,
+                    model_kwargs={"device": self.device},
+                    encode_kwargs={
+                        "normalize_embeddings": True,
+                        "batch_size": self.batch_size
+                    }
+                )
+                print(f"✅ 在线模式成功下载模型: {self.model_name}")
+            except Exception as e2:
+                # 如果还是失败，抛出详细错误
+                error_msg = (
+                    f"无法初始化嵌入模型 {self.model_name}。\n"
+                    f"离线错误: {str(e)[:100]}\n"
+                    f"在线错误: {str(e2)[:100]}\n"
+                    f"建议:\n"
+                    f"1. 检查模型是否已缓存到 {self.cache_dir}\n"
+                    f"2. 检查网络连接\n"
+                    f"3. 尝试使用其他模型（如 sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2）"
+                )
+                print(f"❌ {error_msg}")
+                raise Exception(error_msg)
 
         # 如果维度未知，动态检测
         if self.dimension == 0:

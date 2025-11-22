@@ -16,7 +16,7 @@ import logging
 import numpy as np
 
 from app.db.database import get_session
-from app.models import User, Child, Class
+from app.models import User, Child, Class, ChildHealthRecord
 from app.core.security import get_current_user
 from app.services.deepseek_service import deepseek_service
 
@@ -369,6 +369,51 @@ async def parse_with_ai(
                                 child["address"] = str(row[col]).strip()
                                 break
 
+                        # 提取健康数据（如果有）
+                        health_data = {}
+
+                        # 提取身高
+                        for col in ['身高', '身高(cm)', '身高（厘米）', 'Height']:
+                            if col in df.columns and pd.notna(row[col]):
+                                try:
+                                    height_val = float(str(row[col]).replace('cm', '').replace('厘米', '').strip())
+                                    if 0 < height_val < 200:  # 合理范围验证
+                                        health_data["height"] = height_val
+                                        break
+                                except:
+                                    pass
+
+                        # 提取体重
+                        for col in ['体重', '体重(kg)', '体重（千克）', 'Weight']:
+                            if col in df.columns and pd.notna(row[col]):
+                                try:
+                                    weight_val = float(str(row[col]).replace('kg', '').replace('千克', '').strip())
+                                    if 0 < weight_val < 100:  # 合理范围验证
+                                        health_data["weight"] = weight_val
+                                        break
+                                except:
+                                    pass
+
+                        # 提取血型
+                        for col in ['血型', 'Blood Type', 'BloodType']:
+                            if col in df.columns and pd.notna(row[col]):
+                                blood_val = str(row[col]).strip().upper()
+                                if blood_val in ['A', 'B', 'AB', 'O']:
+                                    health_data["blood_type"] = blood_val
+                                    break
+
+                        # 提取过敏史
+                        for col in ['过敏史', '过敏', 'Allergies']:
+                            if col in df.columns and pd.notna(row[col]):
+                                allergy_val = str(row[col]).strip()
+                                if allergy_val and allergy_val != 'nan':
+                                    health_data["allergies"] = allergy_val
+                                    break
+
+                        # 如果有健康数据，添加到子记录中
+                        if health_data:
+                            child["health_data"] = health_data
+
                         # 添加验证信息
                         if row_errors:
                             child["hasError"] = True
@@ -637,6 +682,7 @@ async def batch_import_children(
             )
 
             session.add(child)
+            session.flush()  # 刷新以获取ID
             success_count += 1
 
             # 更新班级学生数量（如果有班级）
@@ -644,6 +690,27 @@ async def batch_import_children(
                 cls = session.get(Class, class_id)
                 if cls:
                     cls.current_count = cls.current_count + 1
+
+            # 创建健康记录（如果有健康数据）
+            if child_data.get("health_data"):
+                health_info = child_data["health_data"]
+                health_record = ChildHealthRecord(
+                    child_id=child.id,
+                    record_date=datetime.now().date(),
+                    height=health_info.get("height"),
+                    weight=health_info.get("weight"),
+                    blood_type=health_info.get("blood_type", "UNKNOWN"),
+                    allergies=health_info.get("allergies"),
+                    created_at=datetime.now()
+                )
+
+                # 计算BMI（如果有身高体重）
+                if health_info.get("height") and health_info.get("weight"):
+                    height_m = health_info["height"] / 100
+                    health_record.bmi = round(health_info["weight"] / (height_m ** 2), 2)
+
+                session.add(health_record)
+                logger.info(f"为幼儿 {child.name} 创建了健康记录")
 
         except Exception as e:
             failed_count += 1
@@ -733,7 +800,11 @@ async def download_template(
             "班级": ["大班一班", "大班一班", "中班二班"],
             "联系人": ["张先生", "李女士", "王先生"],
             "联系电话": ["13800138000", "13900139000", "13700137000"],
-            "家庭地址": ["北京市朝阳区xxx", "北京市海淀区xxx", "北京市东城区xxx"]
+            "家庭地址": ["北京市朝阳区xxx", "北京市海淀区xxx", "北京市东城区xxx"],
+            "身高(cm)": ["110.5", "108.2", "115.3"],
+            "体重(kg)": ["20.5", "19.8", "22.1"],
+            "血型": ["A", "B", "O"],
+            "过敏史": ["无", "花粉过敏", "无"]
         }
 
         df = pd.DataFrame(template_data)

@@ -15,6 +15,9 @@ const getBaseURL = () => {
   }
 }
 
+// 防止重复跳转的标志
+let isRedirecting = false
+
 // 创建axios实例
 const request = axios.create({
   baseURL: getBaseURL(),
@@ -62,10 +65,19 @@ request.interceptors.response.use(
     if (res.code !== undefined) {
       if (res.code !== 200) {
         console.error('响应错误:', res.message)
-        if (res.code === 401) {
+        if (res.code === 401 && !isRedirecting) {
+          isRedirecting = true
+
+          // 立即清除所有认证信息
           localStorage.removeItem('token')
           localStorage.removeItem('userInfo')
-          window.location.href = '/login'
+          localStorage.removeItem('refreshToken')
+
+          // 使用 replace 而不是 href，避免历史记录问题
+          // 添加一个小延迟确保localStorage清除完成
+          setTimeout(() => {
+            window.location.replace('/login')
+          }, 100)
         }
         return Promise.reject(new Error(res.message || 'Error'))
       }
@@ -82,10 +94,23 @@ request.interceptors.response.use(
   error => {
     console.error('响应错误:', error)
 
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !isRedirecting) {
+      isRedirecting = true
+      console.log('检测到401错误，正在清除认证信息并跳转...')
+
+      // 立即清除所有认证信息
       localStorage.removeItem('token')
       localStorage.removeItem('userInfo')
-      window.location.href = '/login'
+      localStorage.removeItem('refreshToken')
+
+      // 确认清除成功
+      console.log('Token清除后检查:', localStorage.getItem('token'))
+
+      // 使用 replace 而不是 href，避免历史记录问题
+      // 添加一个小延迟确保localStorage清除完成
+      setTimeout(() => {
+        window.location.replace('/login')
+      }, 100)
     }
 
     return Promise.reject(error)

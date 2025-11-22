@@ -1,4 +1,3 @@
-#!MANAGED-CONFIG https://qupeut.com/link/30Cbol0WupwsPyDK?clash=1
 
 #---------------------------------------------------#
 ## 上次更新于：2025-11-20 12:44:24
@@ -8,7 +7,7 @@ port: 7890
 socks-port: 7891
 redir-port: 7892
 allow-lan: false
-mode: rule
+mode: global
 log-level: silent
 external-controller: '0.0.0.0:9090'
 secret: ''
@@ -207,7 +206,6 @@ proxy-groups:
     name: 🔰国外流量
     type: select
     proxies:
-      - '请收藏永久官网 licar.cc'
       - 香港01
       - 香港02
       - 香港03
@@ -230,7 +228,6 @@ proxy-groups:
       - 巴西01
       - 法国01
       - 英国
-      - 🚀直接连接
   -
     name: ⚓️其他流量
     type: select
@@ -391,6 +388,8 @@ proxy-groups:
 
 
 rules:
+  - DOMAIN-SUFFIX,anthropic.com,🔰国外流量
+  - DOMAIN-SUFFIX,statsig.anthropic.com,🔰国外流量
   - DOMAIN-SUFFIX,smtp,DIRECT
   - DOMAIN-KEYWORD,aria2,DIRECT
 

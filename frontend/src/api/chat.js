@@ -1,6 +1,9 @@
 import request from '@/utils/request'
 import axios from 'axios'
 
+// 防止重复跳转的标志
+let isRedirecting = false
+
 /**
  * 创建专门用于聊天API的axios实例（更长的超时时间）
  */
@@ -52,10 +55,18 @@ const createChatRequest = () => {
       if (res.code !== undefined) {
         if (res.code !== 200) {
           console.error('聊天响应错误:', res.message)
-          if (res.code === 401) {
+          if (res.code === 401 && !isRedirecting) {
+            isRedirecting = true
+
+            // 立即清除所有认证信息
             localStorage.removeItem('token')
             localStorage.removeItem('userInfo')
-            window.location.href = '/login'
+            localStorage.removeItem('refreshToken')
+
+            // 使用 replace 而不是 href，避免历史记录问题
+            setTimeout(() => {
+              window.location.replace('/login')
+            }, 100)
           }
           return Promise.reject(new Error(res.message || 'Error'))
         }
@@ -78,10 +89,18 @@ const createChatRequest = () => {
 
       console.error('聊天响应错误:', error)
 
-      if (error.response?.status === 401) {
+      if (error.response?.status === 401 && !isRedirecting) {
+        isRedirecting = true
+
+        // 立即清除所有认证信息
         localStorage.removeItem('token')
         localStorage.removeItem('userInfo')
-        window.location.href = '/login'
+        localStorage.removeItem('refreshToken')
+
+        // 使用 replace 而不是 href，避免历史记录问题
+        setTimeout(() => {
+          window.location.replace('/login')
+        }, 100)
       }
 
       return Promise.reject(error)
@@ -113,6 +132,129 @@ export const chatAPI = {
         session_id: sessionId
       }
     })
+  },
+
+  /**
+   * 流式发送消息（推荐使用）
+   * @param {string} message - 用户消息
+   * @param {string} sessionId - 会话ID（可选）
+   * @param {Object} callbacks - 回调函数集合
+   * @param {Function} callbacks.onStart - 开始回调
+   * @param {Function} callbacks.onContent - 内容片段回调
+   * @param {Function} callbacks.onDone - 完成回调
+   * @param {Function} callbacks.onError - 错误回调
+   * @returns {Promise<void>}
+   */
+  async sendMessageStream(message, sessionId = null, callbacks = {}) {
+    const { onStart, onContent, onDone, onError } = callbacks
+
+    // 判断是否在 CloudStudio 环境
+    const isCloudStudio = window.location.hostname.includes('cloudstudio')
+
+    // 根据环境设置不同的 baseURL
+    const getBaseURL = () => {
+      if (isCloudStudio) {
+        // CloudStudio 环境：使用相同的主机名但不同端口
+        const hostname = window.location.hostname.replace('--5173', '--8000').replace('--5174', '--8000')
+        return `https://${hostname}`
+      } else {
+        // 本地开发环境
+        return 'http://localhost:8000'
+      }
+    }
+
+    const baseURL = getBaseURL()
+    const token = localStorage.getItem('token')
+
+    try {
+      console.log('📡 开始流式请求...')
+      const response = await fetch(`${baseURL}/api/chat/stream`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token ? `Bearer ${token}` : ''
+        },
+        body: JSON.stringify({
+          message,
+          session_id: sessionId
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+
+      console.log('📡 响应已接收，开始读取流...')
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+
+      let buffer = ''
+      let chunkCount = 0
+
+      while (true) {
+        const { done, value } = await reader.read()
+
+        if (done) {
+          console.log('📡 流式读取完成，共', chunkCount, '个chunk')
+          break
+        }
+
+        chunkCount++
+        // 解码数据块
+        const chunk = decoder.decode(value, { stream: true })
+        // console.log(`📡 原始chunk #${chunkCount}:`, chunk.substring(0, 100))  // 注释掉日志
+
+        buffer += chunk
+
+        // 按行分割处理SSE事件
+        const lines = buffer.split('\n')
+        buffer = lines.pop() || '' // 保留未完整的行
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const jsonStr = line.slice(6)
+              const data = JSON.parse(jsonStr)
+
+              // console.log('📨 SSE事件:', data.type, data.text ? `(${data.text.length}字符)` : '')  // 注释掉日志
+
+              switch (data.type) {
+                case 'start':
+                  if (onStart) onStart(data)
+                  break
+
+                case 'content':
+                  if (onContent) {
+                    // console.log('✍️ 调用onContent:', data.text)  // 注释掉日志
+                    onContent(data.text)
+                  }
+                  break
+
+                case 'done':
+                  if (onDone) onDone(data)
+                  break
+
+                case 'error':
+                  if (onError) onError(data.message)
+                  break
+
+                default:
+                  // 忽略其他类型的事件
+                  break
+              }
+            } catch (e) {
+              console.error('解析SSE数据失败:', e, line)
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('流式请求失败:', error)
+      if (onError) {
+        onError(error.message || '网络连接出现问题，请稍后重试')
+      }
+      throw error
+    }
   },
 
   /**

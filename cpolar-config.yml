@@ -1,0 +1,22 @@
+# cpolar 配置文件
+auth_token: ""  # 登录后获取的token
+
+# VSCode 远程连接隧道
+tunnels:
+  vscode:
+    proto: http
+    addr: 3000  # VSCode Server 端口
+    region: cn  # 中国区域
+    hostname: vscode-remote
+
+# SSH 隧道（可选）
+  ssh:
+    proto: tcp
+    addr: 22
+    region: cn
+
+# Web 服务隧道（可选）
+  web:
+    proto: http
+    addr: 8080
+    region: cn
