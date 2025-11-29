@@ -429,7 +429,7 @@ const loadDashboardData = async () => {
     if (props.userRole === 'parent') {
       userName.value = '李妈妈'
       userAvatar.value = '李'
-      userDescription.value = '小明的妈妈 · 大班1班'
+      userDescription.value = '小刚的妈妈 · 大班1班'
 
       stats.value = {
         pending: 2,

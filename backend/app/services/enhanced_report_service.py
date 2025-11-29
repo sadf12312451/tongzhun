@@ -592,7 +592,6 @@ class EnhancedReportService:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }}</title>
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -807,34 +806,94 @@ class EnhancedReportService:
     </div>
 
     <script>
-        var radarChart = echarts.init(document.getElementById('radar-chart'));
-        var option = {
-            title: { text: '五大领域发展水平', left: 'center' },
-            tooltip: {},
-            radar: {
-                indicator: [
-                    { name: '健康', max: 5 },
-                    { name: '语言', max: 5 },
-                    { name: '社会', max: 5 },
-                    { name: '科学', max: 5 },
-                    { name: '艺术', max: 5 }
-                ]
-            },
-            series: [{
-                type: 'radar',
-                data: [{
-                    value: [
-                        {{ assessment_scores.health }},
-                        {{ assessment_scores.language }},
-                        {{ assessment_scores.social }},
-                        {{ assessment_scores.science }},
-                        {{ assessment_scores.art }}
-                    ],
-                    name: '当前水平'
-                }]
-            }]
-        };
-        radarChart.setOption(option);
+        // 异步加载 ECharts，支持多个备选 CDN
+        (function() {
+            var cdnList = [
+                'https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js',
+                'https://unpkg.com/echarts@5/dist/echarts.min.js',
+                'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js'
+            ];
+            var currentIndex = 0;
+
+            function loadScript(url, callback, errorCallback) {
+                var script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.async = true;
+                script.src = url;
+                script.onload = callback;
+                script.onerror = errorCallback;
+                document.head.appendChild(script);
+            }
+
+            function tryLoadEcharts() {
+                if (currentIndex >= cdnList.length) {
+                    console.error('所有 CDN 均加载失败，显示备选内容');
+                    showFallbackChart();
+                    return;
+                }
+                loadScript(cdnList[currentIndex], initChart, function() {
+                    console.warn('CDN 加载失败: ' + cdnList[currentIndex]);
+                    currentIndex++;
+                    tryLoadEcharts();
+                });
+            }
+
+            function initChart() {
+                if (typeof echarts === 'undefined') {
+                    showFallbackChart();
+                    return;
+                }
+                var chartDom = document.getElementById('radar-chart');
+                if (!chartDom) return;
+
+                var radarChart = echarts.init(chartDom);
+                var option = {
+                    title: { text: '五大领域发展水平', left: 'center' },
+                    tooltip: {},
+                    radar: {
+                        indicator: [
+                            { name: '健康', max: 5 },
+                            { name: '语言', max: 5 },
+                            { name: '社会', max: 5 },
+                            { name: '科学', max: 5 },
+                            { name: '艺术', max: 5 }
+                        ]
+                    },
+                    series: [{
+                        type: 'radar',
+                        data: [{
+                            value: [
+                                {{ assessment_scores.health }},
+                                {{ assessment_scores.language }},
+                                {{ assessment_scores.social }},
+                                {{ assessment_scores.science }},
+                                {{ assessment_scores.art }}
+                            ],
+                            name: '当前水平'
+                        }]
+                    }]
+                };
+                radarChart.setOption(option);
+                window.addEventListener('resize', function() { radarChart.resize(); });
+            }
+
+            function showFallbackChart() {
+                var chartDom = document.getElementById('radar-chart');
+                if (!chartDom) return;
+                chartDom.innerHTML = '<div style="text-align:center;padding:40px;">' +
+                    '<h3 style="color:#667eea;margin-bottom:20px;">五大领域发展水平</h3>' +
+                    '<table style="margin:0 auto;border-collapse:collapse;">' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">健康</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.health }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">语言</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.language }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">社会</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.social }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">科学</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.science }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">艺术</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.art }}/5.0</td></tr>' +
+                    '</table></div>';
+            }
+
+            // 开始加载
+            tryLoadEcharts();
+        })();
     </script>
 </body>
 </html>
@@ -1190,7 +1249,6 @@ class EnhancedReportService:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }}</title>
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -1540,65 +1598,119 @@ class EnhancedReportService:
     </div>
 
     <script>
-        // 绘制雷达图
-        var radarChart = echarts.init(document.getElementById('radar-chart'));
-        var option = {
-            title: {
-                text: '五大领域发展水平',
-                left: 'center'
-            },
-            tooltip: {},
-            radar: {
-                indicator: [
-                    { name: '健康', max: 5 },
-                    { name: '语言', max: 5 },
-                    { name: '社会', max: 5 },
-                    { name: '科学', max: 5 },
-                    { name: '艺术', max: 5 }
-                ],
-                shape: 'polygon',
-                splitNumber: 5,
-                axisLine: {
-                    lineStyle: {
-                        color: 'rgba(102, 126, 234, 0.3)'
-                    }
-                },
-                splitLine: {
-                    lineStyle: {
-                        color: 'rgba(102, 126, 234, 0.2)'
-                    }
-                }
-            },
-            series: [{
-                type: 'radar',
-                data: [{
-                    value: [
-                        {{ assessment_scores.health }},
-                        {{ assessment_scores.language }},
-                        {{ assessment_scores.social }},
-                        {{ assessment_scores.science }},
-                        {{ assessment_scores.art }}
-                    ],
-                    name: '当前水平',
-                    areaStyle: {
-                        color: 'rgba(102, 126, 234, 0.3)'
-                    },
-                    lineStyle: {
-                        color: '#667eea',
-                        width: 2
-                    },
-                    itemStyle: {
-                        color: '#667eea'
-                    }
-                }]
-            }]
-        };
-        radarChart.setOption(option);
+        // 异步加载 ECharts，支持多个备选 CDN
+        (function() {
+            var cdnList = [
+                'https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js',
+                'https://unpkg.com/echarts@5/dist/echarts.min.js',
+                'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js'
+            ];
+            var currentIndex = 0;
 
-        // 响应式调整
-        window.addEventListener('resize', function() {
-            radarChart.resize();
-        });
+            function loadScript(url, callback, errorCallback) {
+                var script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.async = true;
+                script.src = url;
+                script.onload = callback;
+                script.onerror = errorCallback;
+                document.head.appendChild(script);
+            }
+
+            function tryLoadEcharts() {
+                if (currentIndex >= cdnList.length) {
+                    console.error('所有 CDN 均加载失败，显示备选内容');
+                    showFallbackChart();
+                    return;
+                }
+                loadScript(cdnList[currentIndex], initChart, function() {
+                    console.warn('CDN 加载失败: ' + cdnList[currentIndex]);
+                    currentIndex++;
+                    tryLoadEcharts();
+                });
+            }
+
+            function initChart() {
+                if (typeof echarts === 'undefined') {
+                    showFallbackChart();
+                    return;
+                }
+                var chartDom = document.getElementById('radar-chart');
+                if (!chartDom) return;
+
+                var radarChart = echarts.init(chartDom);
+                var option = {
+                    title: {
+                        text: '五大领域发展水平',
+                        left: 'center'
+                    },
+                    tooltip: {},
+                    radar: {
+                        indicator: [
+                            { name: '健康', max: 5 },
+                            { name: '语言', max: 5 },
+                            { name: '社会', max: 5 },
+                            { name: '科学', max: 5 },
+                            { name: '艺术', max: 5 }
+                        ],
+                        shape: 'polygon',
+                        splitNumber: 5,
+                        axisLine: {
+                            lineStyle: {
+                                color: 'rgba(102, 126, 234, 0.3)'
+                            }
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: 'rgba(102, 126, 234, 0.2)'
+                            }
+                        }
+                    },
+                    series: [{
+                        type: 'radar',
+                        data: [{
+                            value: [
+                                {{ assessment_scores.health }},
+                                {{ assessment_scores.language }},
+                                {{ assessment_scores.social }},
+                                {{ assessment_scores.science }},
+                                {{ assessment_scores.art }}
+                            ],
+                            name: '当前水平',
+                            areaStyle: {
+                                color: 'rgba(102, 126, 234, 0.3)'
+                            },
+                            lineStyle: {
+                                color: '#667eea',
+                                width: 2
+                            },
+                            itemStyle: {
+                                color: '#667eea'
+                            }
+                        }]
+                    }]
+                };
+                radarChart.setOption(option);
+                window.addEventListener('resize', function() { radarChart.resize(); });
+            }
+
+            function showFallbackChart() {
+                var chartDom = document.getElementById('radar-chart');
+                if (!chartDom) return;
+                chartDom.innerHTML = '<div style="text-align:center;padding:40px;">' +
+                    '<h3 style="color:#667eea;margin-bottom:20px;">五大领域发展水平</h3>' +
+                    '<table style="margin:0 auto;border-collapse:collapse;">' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">健康</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.health }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">语言</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.language }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">社会</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.social }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">科学</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.science }}/5.0</td></tr>' +
+                    '<tr><td style="padding:10px;border:1px solid #ddd;">艺术</td><td style="padding:10px;border:1px solid #ddd;font-weight:bold;">{{ assessment_scores.art }}/5.0</td></tr>' +
+                    '</table></div>';
+            }
+
+            // 开始加载
+            tryLoadEcharts();
+        })();
     </script>
 </body>
 </html>

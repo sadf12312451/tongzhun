@@ -11,3 +11,10 @@ __pycache__/
 .DS_Store
 venv/
 generated/
+*.md
+vue-vben-admin/
+vue-vben-admin.tar
+nul
+*.sqlite3
+backend/uploads/
+backend/reports/

@@ -16,7 +16,7 @@ class DeepSeekService:
 
     # 模型配置
     MODEL_FAST = "deepseek-chat"  # V3 快速模型
-    MODEL_REASONING = "deepseek-reasoner"  # R1 推理模型
+    MODEL_REASONING = "deepseek-chat"  # R1 推理模型
 
     def __init__(self):
         # 硬编码的API密钥池

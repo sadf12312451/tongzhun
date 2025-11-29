@@ -27,6 +27,12 @@
 
     <!-- 内容区域 -->
     <div class="content-area">
+      <!-- 加载状态 -->
+      <div v-if="loading && userRole === 'parent'" class="loading-section">
+        <Loader class="w-8 h-8 animate-spin text-purple-600" />
+        <p class="loading-text">加载中...</p>
+      </div>
+
       <!-- 步骤1：选择学生 -->
       <div v-if="currentStep === 'select'" class="select-student-section">
         <!-- 搜索栏 -->
@@ -72,7 +78,7 @@
       </div>
 
       <!-- 步骤2：编辑记录 -->
-      <div v-else-if="currentStep === 'edit'" class="edit-record-section">
+      <div v-else-if="currentStep === 'edit' && selectedStudent" class="edit-record-section">
         <!-- 学生信息条 -->
         <div class="selected-student-bar">
           <div class="student-info-display">
@@ -259,6 +265,7 @@ const currentStep = ref(props.userRole === 'parent' ? 'edit' : 'select')
 const searchQuery = ref('')
 const selectedClass = ref('全部')
 const selectedStudent = ref(null)
+const loading = ref(true) // 加载状态
 
 // 班级和学生数据
 const classes = ref(['全部', '大班', '中班', '小班'])
@@ -267,6 +274,7 @@ const allStudents = ref([]) // 保存所有学生数据
 
 // 加载真实的幼儿数据
 const loadChildren = async () => {
+  loading.value = true
   try {
     const response = await childrenAPI.getChildren({ limit: 100 })
     const childrenList = response.data?.items || []
@@ -290,6 +298,8 @@ const loadChildren = async () => {
     console.error('加载幼儿数据失败:', error)
     // 使用默认数据
     loadMockStudents()
+  } finally {
+    loading.value = false
   }
 }
 
@@ -316,6 +326,7 @@ const loadMockStudents = () => {
   if (props.userRole === 'parent' && allStudents.value.length > 0) {
     selectedStudent.value = allStudents.value[0]
   }
+  loading.value = false
 }
 
 // 记录编辑相关
@@ -619,6 +630,15 @@ onMounted(() => {
 /* 内容区域 */
 .content-area {
   @apply max-w-4xl mx-auto px-4 pb-8;
+}
+
+/* 加载状态 */
+.loading-section {
+  @apply flex flex-col items-center justify-center py-20;
+}
+
+.loading-text {
+  @apply mt-4 text-gray-500 text-sm;
 }
 
 /* 选择学生部分 */

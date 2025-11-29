@@ -94,6 +94,12 @@
               parent001 / parent123
             </code>
           </div>
+          <div class="test-item">
+            <span class="test-role">管理员：</span>
+            <code @click="fillTestAccount('admin', 'admin123')">
+              admin / admin123
+            </code>
+          </div>
         </div>
       </div>
 
@@ -147,7 +153,12 @@ const loading = ref(false)
 const fillTestAccount = (username, password) => {
   loginForm.username = username
   loginForm.password = password
-  selectedRole.value = username.startsWith('teacher') ? 'teacher' : 'parent'
+  // 根据账号类型自动选择角色
+  if (username.includes('parent')) {
+    selectedRole.value = 'parent'
+  } else {
+    selectedRole.value = 'teacher'  // 教师和管理员都选教师端
+  }
 }
 
 // 处理登录

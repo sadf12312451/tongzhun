@@ -224,7 +224,6 @@ const navigationItems = computed(() => {
       { key: 'records', label: '成长记录', icon: Camera },
       common[1], // 知识图谱
       common[2], // 评估报告
-      { key: 'activity', label: '班级动态', icon: Activity },
       common[3], // AI 助手
       { key: 'profile', label: '个人中心', icon: User }
     ]

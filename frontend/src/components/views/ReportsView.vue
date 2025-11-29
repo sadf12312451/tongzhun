@@ -23,7 +23,7 @@
             <span class="ai-stat-label">真实数据</span>
           </div>
           <div class="ai-stat">
-            <span class="ai-stat-value">5秒</span>
+            <span class="ai-stat-value">2分钟</span>
             <span class="ai-stat-label">生成速度</span>
           </div>
         </div>
@@ -168,6 +168,48 @@
       </div>
 
       <div class="filter-actions">
+        <!-- 学生筛选按钮 -->
+        <div class="student-filter-wrapper">
+          <button @click="showStudentFilter = !showStudentFilter" class="filter-btn">
+            <User class="w-4 h-4" />
+            <span class="hidden sm:inline">{{ selectedStudentForFilter ? selectedStudentForFilter.name : '全部学生' }}</span>
+            <ChevronDown class="w-3 h-3 ml-1" />
+          </button>
+
+          <!-- 学生筛选下拉列表 -->
+          <div v-if="showStudentFilter" class="student-filter-dropdown">
+            <div class="dropdown-header">
+              <input
+                v-model="studentFilterSearch"
+                type="text"
+                placeholder="搜索学生..."
+                class="dropdown-search"
+                @click.stop
+              />
+            </div>
+            <div class="dropdown-list">
+              <button
+                @click="selectStudentForFilter(null)"
+                :class="['dropdown-item', { active: !selectedStudentForFilter }]"
+              >
+                全部学生
+              </button>
+              <button
+                v-for="student in filteredStudentsForFilter"
+                :key="student.id"
+                @click="selectStudentForFilter(student)"
+                :class="['dropdown-item', { active: selectedStudentForFilter?.id === student.id }]"
+              >
+                <span class="student-mini-avatar" :style="{ backgroundColor: getAvatarColor(student.id) }">
+                  {{ student.name.charAt(0) }}
+                </span>
+                {{ student.name }}
+                <span class="student-mini-info">{{ student.className || '未分班' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <button @click="showDatePicker = true" class="filter-btn">
           <Calendar class="w-4 h-4" />
           <span class="hidden sm:inline">{{ dateRange }}</span>
@@ -250,6 +292,10 @@
             <Share2 class="w-4 h-4" />
             <span class="btn-text hidden sm:inline">分享</span>
           </button>
+          <button @click="deleteReport(report)" class="report-btn delete">
+            <Trash2 class="w-4 h-4" />
+            <span class="btn-text hidden sm:inline">删除</span>
+          </button>
         </div>
       </div>
     </div>
@@ -277,7 +323,8 @@
 import { ref, computed, onMounted } from 'vue'
 import {
   FileText, Brain, Sparkles, Calendar, Download, Clock,
-  User, Eye, FileDown, Share2, Zap, X, Users, Search, Check
+  User, Eye, FileDown, Share2, Zap, X, Users, Search, Check,
+  ChevronDown, Trash2
 } from 'lucide-vue-next'
 import { reportsAPI } from '@/api/reports'
 import { adaptReportsFromBackend, downloadFile, getMimeType } from '@/utils/reportAdapter'
@@ -321,6 +368,11 @@ const studentSearchQuery = ref('')
 const selectedClassFilter = ref('全部')
 const loadingStudents = ref(false)
 
+// 学生筛选相关状态（用于筛选报告）
+const showStudentFilter = ref(false)
+const selectedStudentForFilter = ref(null)
+const studentFilterSearch = ref('')
+
 // 报告标签页
 const reportTabs = computed(() => {
   const allCount = reports.value.length
@@ -342,6 +394,11 @@ const filteredReports = computed(() => {
   // if (props.userRole === 'parent') {
   //   filtered = filtered.filter(report => report.childName === '小明')
   // }
+
+  // 按学生筛选
+  if (selectedStudentForFilter.value) {
+    filtered = filtered.filter(report => report.childName === selectedStudentForFilter.value.name)
+  }
 
   if (activeTab.value === 'all') {
     return filtered
@@ -396,6 +453,19 @@ const filteredStudentsForSelection = computed(() => {
   return filtered
 })
 
+// 用于报告筛选的学生列表计算属性
+const filteredStudentsForFilter = computed(() => {
+  let filtered = allStudents.value
+
+  // 按姓名搜索
+  if (studentFilterSearch.value) {
+    const query = studentFilterSearch.value.toLowerCase()
+    filtered = filtered.filter(s => s.name.toLowerCase().includes(query))
+  }
+
+  return filtered
+})
+
 // 加载报告列表
 const loadReports = async () => {
   loading.value = true
@@ -438,6 +508,13 @@ const getAvatarColor = (id) => {
     '#FFEAA7', '#DDA0DD', '#98D8C8', '#FDA7DF'
   ]
   return colors[id % colors.length]
+}
+
+// 选择学生进行筛选
+const selectStudentForFilter = (student) => {
+  selectedStudentForFilter.value = student
+  showStudentFilter.value = false
+  studentFilterSearch.value = ''
 }
 
 // 打开学生选择器
@@ -784,6 +861,34 @@ const shareReport = async (report) => {
   }
 }
 
+// 删除报告
+const deleteReport = async (report) => {
+  // 确认删除
+  const confirmed = confirm(`确定要删除报告「${report.childName} - ${report.type}」吗？\n\n此操作不可撤销！`)
+  if (!confirmed) return
+
+  try {
+    await reportsAPI.deleteReport(report.id)
+
+    // 从列表中移除
+    const index = reports.value.findIndex(r => r.id === report.id)
+    if (index > -1) {
+      reports.value.splice(index, 1)
+    }
+
+    console.log('✅ 报告删除成功:', report.id)
+    alert('报告已删除')
+  } catch (error) {
+    console.error('❌ 删除报告失败:', error)
+    // 检查是否是权限问题
+    if (error.message.includes('管理员') || error.message.includes('403')) {
+      alert('删除失败：需要管理员权限')
+    } else {
+      alert('删除报告失败: ' + error.message)
+    }
+  }
+}
+
 // 批量导出
 const handleBatchExport = async () => {
   if (filteredReports.value.length === 0) {
@@ -807,6 +912,15 @@ const handleBatchExport = async () => {
 onMounted(() => {
   // 加载报告数据
   loadReports()
+  // 加载学生数据（用于筛选）
+  loadAllStudents()
+
+  // 点击外部关闭下拉框
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.student-filter-wrapper')) {
+      showStudentFilter.value = false
+    }
+  })
 })
 </script>
 
@@ -1071,6 +1185,10 @@ onMounted(() => {
   @apply bg-gray-50 text-gray-600 hover:bg-gray-100;
 }
 
+.report-btn.delete {
+  @apply bg-red-50 text-red-600 hover:bg-red-100;
+}
+
 /* 空状态 */
 .empty-state {
   @apply text-center py-8 sm:py-12;
@@ -1079,6 +1197,47 @@ onMounted(() => {
 .btn-primary {
   @apply px-3 sm:px-4 py-1.5 sm:py-2 bg-purple-600 text-white rounded-lg font-medium text-sm;
   @apply hover:bg-purple-700 transition-colors;
+}
+
+/* 学生筛选样式 */
+.student-filter-wrapper {
+  @apply relative;
+}
+
+.student-filter-dropdown {
+  @apply absolute top-full mt-2 left-0 bg-white rounded-lg shadow-lg border border-gray-200;
+  @apply z-50 min-w-[200px] max-w-[300px];
+}
+
+.dropdown-header {
+  @apply p-3 border-b border-gray-100;
+}
+
+.dropdown-search {
+  @apply w-full px-3 py-2 bg-gray-50 rounded-lg text-sm;
+  @apply outline-none focus:bg-gray-100 transition-colors;
+}
+
+.dropdown-list {
+  @apply max-h-[300px] overflow-y-auto;
+}
+
+.dropdown-item {
+  @apply w-full px-3 py-2 text-left text-sm hover:bg-gray-50 transition-colors;
+  @apply flex items-center gap-2;
+}
+
+.dropdown-item.active {
+  @apply bg-purple-50 text-purple-600 font-medium;
+}
+
+.student-mini-avatar {
+  @apply w-6 h-6 rounded-full text-white text-xs font-bold;
+  @apply flex items-center justify-center flex-shrink-0;
+}
+
+.student-mini-info {
+  @apply text-xs text-gray-500 ml-auto;
 }
 
 /* 小屏幕特殊处理 */
